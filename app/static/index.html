@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070f">
+  <meta name="description" content="Ava — real English for real life. Bite-sized lessons, native phrases and speaking practice.">
+  <title>Ava — Real-English Studio</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/icon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/theme-studio.css">
+  <link rel="stylesheet" href="/static/theme-neon.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/><rect x="10" y="10" width="4" height="4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.41 17.4a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6M12 19h8"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-check-square" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.2L7 22l5-3 5 3-1.2-8.8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-2-1-3-1-3 4 2 6 5 6 8a8 8 0 0 1-16 0c0-5 5-8 8-14z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-13h-7z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.7l-6.1 2.9 1.4-6.8L2.2 9.1l6.9-.8z"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7l4 4 5-6 5 6 4-4v10H3z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-2-1-3-1-3 4 2 6 5 6 8a8 8 0 0 1-16 0c0-5 5-8 8-14z"/></symbol>
+  </svg>
+
+  <div id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div class="brand-text">
+          <h1>AVA</h1>
+          <p>World Language Studio</p>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="learn">
+          <svg class="icon"><use href="#i-star"></use></svg>
+          <span>Studio</span>
+        </button>
+        <button class="nav-item" data-view="speaking">
+          <svg class="icon"><use href="#i-mic"></use></svg>
+          <span>Speak</span>
+        </button>
+        <button class="nav-item" data-view="chat">
+          <svg class="icon"><use href="#i-chat"></use></svg>
+          <span>Coach</span>
+        </button>
+        <button class="nav-item" data-view="memory">
+          <svg class="icon"><use href="#i-book"></use></svg>
+          <span>Notebook</span>
+        </button>
+        <button class="nav-item" data-view="progress">
+          <svg class="icon"><use href="#i-chart"></use></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <div class="side-status">
+        <div class="status-line">
+          <span class="pulse-dot"></span>
+          <span id="side-level">Your real-English studio</span>
+        </div>
+        <div class="mini-stats">
+          <div><strong id="side-xp">0</strong><span>XP</span></div>
+          <div><strong id="side-streak">0</strong><span>rhythm</span></div>
+          <div><strong id="side-level-num">1</strong><span>level</span></div>
+        </div>
+        <button class="btn-new" id="side-continue">
+          <svg class="icon"><use href="#i-play"></use></svg>
+          Continue learning
+        </button>
+        <button class="btn-ghost small side-new-chat" id="new-chat">New chat</button>
+      </div>
+
+      <div class="side-footer">
+        <span>Ava · World Language Studio</span>
+        <span id="side-version">v2.0</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <p class="eyebrow" id="view-eyebrow">REAL-ENGLISH STUDIO</p>
+          <h2 id="view-title">Studio</h2>
+        </div>
+        <div class="topbar-right">
+          <span class="top-stat" title="Racha de días"><svg class="icon"><use href="#i-flame"></use></svg><strong id="top-streak">0</strong></span>
+          <span class="top-stat" title="XP total"><svg class="icon"><use href="#i-bolt"></use></svg><strong id="top-xp">0</strong></span>
+          <span class="top-stat" title="Nivel"><svg class="icon"><use href="#i-crown"></use></svg><strong id="top-level">1</strong></span>
+          <span class="badge" id="conn-badge"><span class="pulse-dot"></span><span id="conn-label">ONLINE</span></span>
+          <button class="icon-btn" id="voice-toggle" title="Activar/desactivar voz" aria-label="Voz">
+            <svg class="icon"><use href="#i-volume-off"></use></svg>
+          </button>
+          <button class="icon-btn" id="settings-shortcut" title="Settings" aria-label="Settings">
+            <svg class="icon"><use href="#i-settings"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="views">
+        <section class="view active" id="view-learn">
+          <div class="studio-page">
+            <section class="studio-hero">
+              <div class="studio-hero-copy">
+                <p class="eyebrow" id="studio-date">REAL-ENGLISH STUDIO · TODAY</p>
+                <h1 id="learn-greeting">Good afternoon, Nicolas.</h1>
+                <p class="studio-hero-sub">Real phrases. Real conversations. Your next session is ready — no textbook English, no filler.</p>
+                <div class="studio-actions">
+                  <button class="btn-primary" id="continue-learning">Continue session <span class="btn-arrow">→</span></button>
+                  <button class="btn-ghost" id="jump-chapters">Browse chapters</button>
+                </div>
+              </div>
+              <div class="studio-hero-art">
+                <div class="hero-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="ava-seal">
+                  <span class="seal-letter">A</span>
+                  <span class="seal-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="goal-block">
+                  <div class="goal-copy"><span>TODAY'S GOAL</span><strong id="goal-text">0 / 30 XP</strong><em id="goal-percent">0%</em></div>
+                  <div class="goal-track"><i id="goal-bar"></i></div>
+                </div>
+              </div>
+            </section>
+
+            <div class="studio-grid">
+              <main class="studio-main">
+                <div class="studio-section-head">
+                  <div><p class="eyebrow">CURRICULUM</p><h2>Chapters</h2></div>
+                  <span id="path-progress">0 / 18 sessions</span>
+                </div>
+                <div class="chapter-grid" id="path-units"></div>
+              </main>
+
+              <aside class="studio-side">
+                <section class="daily-card">
+                  <p class="eyebrow">LINE OF THE DAY</p>
+                  <h3 id="daily-phrase">That tracks.</h3>
+                  <p id="daily-meaning">That makes sense; that fits the pattern.</p>
+                  <p class="daily-example" id="daily-example">He forgot his keys again. — That tracks.</p>
+                  <button class="btn-ghost small" id="daily-listen">Hear it <span class="btn-arrow">↗</span></button>
+                </section>
+                <section class="rhythm-card">
+                  <p class="eyebrow">STUDIO NOTE</p>
+                  <p class="studio-quote">“A little every day beats a lot once a week.”</p>
+                  <div class="rhythm-line"><span>Rhythm</span><strong id="side-rhythm-note">0 days</strong></div>
+                  <div class="rhythm-line"><span>Level</span><strong id="side-level-note">1</strong></div>
+                </section>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-chat">
+          <div class="chat-scroll" id="chat-scroll">
+            <div class="empty-state" id="empty-state">
+              <div class="hero-orb">
+                <span class="ring ring-a"></span>
+                <span class="ring ring-b"></span>
+                <span class="ring ring-c"></span>
+                <span class="core"></span>
+              </div>
+              <h2 id="greeting">Ready for C1?</h2>
+              <p class="hero-sub">I'm Ava, your English coach. We'll practise real conversations, upgrade your vocabulary and fix the mistakes that matter. Speak or type — y si te bloqueas, te echo una mano en español.</p>
+              <div class="suggestions">
+                <button class="suggestion" data-prompt="Let's do a 5-minute free talk. Ask me about my week, react naturally, and correct the two most important mistakes at the end.">
+                  <span class="suggestion-icon"><svg class="icon"><use href="#i-chat"></use></svg></span>
+                  <span><strong>Free talk</strong><small>5 minutes, real conversation</small></span>
+                  <svg class="icon arrow"><use href="#i-arrow-right"></use></svg>
+                </button>
+                <button class="suggestion" data-prompt="Roleplay a job interview for a product manager role at a tech company. Start the interview and challenge my answers like a real hiring manager.">
+                  <span class="suggestion-icon"><svg class="icon"><use href="#i-target"></use></svg></span>
+                  <span><strong>Job interview</strong><small>Roleplay with pressure</small></span>
+                  <svg class="icon arrow"><use href="#i-arrow-right"></use></svg>
+                </button>
+                <button class="suggestion" data-prompt="Start a C1 debate about whether AI will make human creativity obsolete. Take the opposite side and challenge my arguments.">
+                  <span class="suggestion-icon"><svg class="icon"><use href="#i-spark"></use></svg></span>
+                  <span><strong>Debate club</strong><small>Argue, hedge, persuade</small></span>
+                  <svg class="icon arrow"><use href="#i-arrow-right"></use></svg>
+                </button>
+                <button class="suggestion" data-prompt="Explain the difference between 'used to' and 'be used to' with three clear examples, then give me a mini speaking drill.">
+                  <span class="suggestion-icon"><svg class="icon"><use href="#i-book"></use></svg></span>
+                  <span><strong>Grammar clinic</strong><small>Fix one structure properly</small></span>
+                  <svg class="icon arrow"><use href="#i-arrow-right"></use></svg>
+                </button>
+              </div>
+              <div class="hero-foot">
+                <span><svg class="icon"><use href="#i-mic"></use></svg> speaking challenges</span>
+                <span><svg class="icon"><use href="#i-award"></use></svg> CEFR feedback</span>
+                <span><svg class="icon"><use href="#i-book"></use></svg> your notebook</span>
+              </div>
+            </div>
+            <div class="messages" id="messages"></div>
+          </div>
+
+          <div class="composer-wrap">
+            <div class="approval-zone" id="approval-zone"></div>
+            <div class="attachment-list" id="attachment-list"></div>
+            <form class="composer" id="composer" autocomplete="off">
+              <button type="button" class="icon-btn compose-btn" id="attach-btn" title="Adjuntar archivo" aria-label="Adjuntar archivo">
+                <svg class="icon"><use href="#i-paperclip"></use></svg>
+              </button>
+              <textarea id="input" rows="1" placeholder="Message Ava in English… (Spanish is okay if you're stuck)" aria-label="Mensaje para Ava"></textarea>
+              <div class="compose-actions">
+                <button type="button" class="icon-btn compose-btn" id="mic-btn" title="Dictar en inglés" aria-label="Dictar">
+                  <svg class="icon"><use href="#i-mic"></use></svg>
+                </button>
+                <button type="submit" class="send-btn" id="send-btn" title="Enviar" aria-label="Enviar" disabled>
+                  <svg class="icon"><use href="#i-send"></use></svg>
+                </button>
+              </div>
+            </form>
+            <div class="composer-hint">
+              <span><kbd>Enter</kbd> enviar · <kbd>Shift</kbd>+<kbd>Enter</kbd> línea nueva</span>
+              <span class="busy-hint" id="busy-hint"></span>
+            </div>
+            <input type="file" id="file-input" hidden multiple>
+          </div>
+        </section>
+
+        <section class="view page-view" id="view-speaking">
+          <div class="page-inner">
+            <div class="page-head">
+              <div>
+                <p class="eyebrow">SPEAKING LAB</p>
+                <h2>Retos para hablar</h2>
+                <p class="page-sub">Elige un reto, habla y recibe una evaluación CEFR con correcciones, un upgrade a C1 y una pregunta para seguir. Si el micro falla, puedes escribir tu respuesta.</p>
+              </div>
+              <div class="lab-mini-stats">
+                <div><strong id="lab-attempts">0</strong><span>retos</span></div>
+                <div><strong id="lab-avg">—</strong><span>media</span></div>
+                <div><strong id="lab-streak">0</strong><span>racha</span></div>
+              </div>
+            </div>
+
+            <div class="challenge-toolbar">
+              <div class="segmented" id="level-filter">
+                <button data-level="all" class="active">Todos</button>
+                <button data-level="B2">B2</button>
+                <button data-level="C1">C1</button>
+              </div>
+              <div class="category-chips" id="category-filter"></div>
+            </div>
+
+            <div class="session-panel hidden" id="speaking-session">
+              <div class="session-top">
+                <div class="session-meta">
+                  <span class="level-badge" id="session-level">B2</span>
+                  <span class="category-badge" id="session-category">Fluency</span>
+                  <span class="duration-badge"><svg class="icon"><use href="#i-timer"></use></svg> <span id="session-duration">60s</span></span>
+                </div>
+                <button class="mini-icon-btn" id="close-session" title="Cerrar">✕</button>
+              </div>
+              <h3 id="session-title"></h3>
+              <p class="session-prompt" id="session-prompt"></p>
+              <div class="session-task" id="session-task"></div>
+              <div class="session-target"><svg class="icon"><use href="#i-target"></use></svg><span id="session-target"></span></div>
+
+              <div class="record-row">
+                <button class="record-btn" id="record-btn"><span class="record-dot"></span> Start recording</button>
+                <button class="btn-danger hidden" id="record-stop"><svg class="icon"><use href="#i-stop"></use></svg> Stop &amp; transcribe</button>
+                <div class="record-timer" id="record-timer">00:00</div>
+                <button class="btn-ghost small" id="use-text">Type instead</button>
+                <button class="btn-ghost small" id="listen-prompt"><svg class="icon"><use href="#i-volume"></use></svg> Listen</button>
+              </div>
+              <div class="record-status" id="record-status">Micro listo. Pulsa grabar y habla en inglés.</div>
+
+              <div class="transcript-box">
+                <div class="transcript-head"><label for="transcript-input">Your answer</label><span id="transcript-count">0 words</span></div>
+                <textarea id="transcript-input" rows="4" placeholder="Your transcript will appear here. You can edit it, or type your answer directly if you prefer."></textarea>
+              </div>
+
+              <div class="session-actions">
+                <button class="btn-primary" id="evaluate-btn"><svg class="icon"><use href="#i-spark"></use></svg> Get CEFR feedback</button>
+                <span class="session-hint">Ava evalúa contenido, fluidez, vocabulario y gramática.</span>
+              </div>
+
+              <div class="feedback-result hidden" id="feedback-result"></div>
+            </div>
+
+            <div class="challenge-grid" id="challenge-grid"></div>
+          </div>
+        </section>
+
+        <section class="view page-view" id="view-progress">
+          <div class="page-inner">
+            <div class="page-head">
+              <div>
+                <p class="eyebrow">YOUR CEFR JOURNEY</p>
+                <h2>Your progress</h2>
+                <p class="page-sub">Tu ruta, tus XP y tus números reales de speaking. Sin humo: cada lección y cada reto cuentan.</p>
+              </div>
+              <button class="btn-ghost small" id="progress-refresh"><svg class="icon"><use href="#i-refresh"></use></svg> Actualizar</button>
+            </div>
+
+            <div class="stat-grid learning-stats">
+              <div class="stat-card"><span>Total XP</span><strong id="profile-xp">0</strong><small>ganados en lecciones</small></div>
+              <div class="stat-card"><span>Lessons completed</span><strong id="profile-lessons">0</strong><small>de 18 lecciones</small></div>
+              <div class="stat-card"><span>Level</span><strong id="profile-level-stat">1</strong><small>sigue subiendo</small></div>
+              <div class="stat-card"><span>Daily goal</span><strong id="profile-daily">0<em>/30</em></strong><small>XP hoy</small></div>
+            </div>
+
+            <p class="section-label">SPEAKING PRACTICE</p>
+            <div class="stat-grid speaking-stats">
+              <div class="stat-card"><span>Speaking attempts</span><strong id="progress-total">0</strong><small>retos completados</small></div>
+              <div class="stat-card"><span>Average score</span><strong id="progress-average">—<em>/5</em></strong><small>media global</small></div>
+              <div class="stat-card"><span>Current streak</span><strong id="progress-streak">0</strong><small>días seguidos</small></div>
+              <div class="stat-card"><span>Speaking time</span><strong id="progress-minutes">0<em>m</em></strong><small>minutos grabados</small></div>
+            </div>
+
+            <div class="progress-columns">
+              <section class="progress-card">
+                <div class="progress-card-head"><h3>Skills</h3><span>media / 5</span></div>
+                <div class="skill-bars">
+                  <div class="skill-row"><span>Task achievement</span><div class="bar"><i id="bar-task"></i></div><strong id="skill-task">—</strong></div>
+                  <div class="skill-row"><span>Fluency</span><div class="bar"><i id="bar-fluency"></i></div><strong id="skill-fluency">—</strong></div>
+                  <div class="skill-row"><span>Vocabulary</span><div class="bar"><i id="bar-vocabulary"></i></div><strong id="skill-vocabulary">—</strong></div>
+                  <div class="skill-row"><span>Grammar</span><div class="bar"><i id="bar-grammar"></i></div><strong id="skill-grammar">—</strong></div>
+                </div>
+                <div class="level-split"><span>B2 <strong id="level-b2">0</strong></span><span>C1 <strong id="level-c1">0</strong></span></div>
+              </section>
+
+              <section class="progress-card">
+                <div class="progress-card-head"><h3>Recent attempts</h3><span id="progress-best">best —</span></div>
+                <div class="attempt-list" id="progress-attempts"></div>
+                <div class="empty-panel hidden" id="progress-empty">
+                  <svg class="icon"><use href="#i-chart"></use></svg>
+                  <h3>Your progress starts with one reto</h3>
+                  <p>Entra en Speaking Lab, elige un reto y graba tu primera respuesta. Ava hará el resto.</p>
+                  <button class="btn-primary" id="go-speaking">Go to Speaking Lab</button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="view page-view" id="view-memory">
+          <div class="page-inner">
+            <div class="page-head">
+              <div>
+                <p class="eyebrow">VOCABULARY & FIXES</p>
+                <h2>Your English notebook</h2>
+                <p class="page-sub">Palabras, collocations y correcciones que Ava guarda para ti. Puedes añadir, buscar o borrar lo que quieras.</p>
+              </div>
+              <button class="btn-primary" id="memory-add-toggle"><svg class="icon"><use href="#i-plus"></use></svg> New entry</button>
+            </div>
+
+            <form class="panel form-panel hidden" id="memory-form">
+              <div class="field">
+                <label for="memory-key">Word / phrase</label>
+                <input id="memory-key" placeholder="ej. nuanced / a double-edged sword" maxlength="200" required>
+              </div>
+              <div class="field">
+                <label for="memory-value">Meaning / example</label>
+                <textarea id="memory-value" rows="3" placeholder="ej. 'Nuanced' = subtle and precise. 'Her argument was surprisingly nuanced.'" required></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn-ghost" id="memory-cancel">Cancelar</button>
+                <button type="submit" class="btn-primary">Save to notebook</button>
+              </div>
+            </form>
+
+            <div class="page-toolbar">
+              <div class="search-box">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input id="memory-search" placeholder="Search your notebook…" autocomplete="off">
+              </div>
+              <span class="count-pill" id="memory-count">0 entries</span>
+            </div>
+            <div class="memory-grid" id="memory-list"></div>
+            <div class="empty-panel hidden" id="memory-empty">
+              <svg class="icon"><use href="#i-book"></use></svg>
+              <h3>Your notebook is empty</h3>
+              <p>Pídele a Ava que guarde una palabra o una corrección, o añádela tú misma.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="view page-view" id="view-settings">
+          <div class="page-inner settings-page">
+            <div class="page-head">
+              <div>
+                <p class="eyebrow">COACH SETUP</p>
+                <h2>Settings</h2>
+                <p class="page-sub">Tu perfil, el cerebro de Ava y la voz.</p>
+              </div>
+            </div>
+
+            <section class="settings-card" id="language-card">
+              <div class="settings-icon"><svg class="icon"><use href="#i-globe"></use></svg></div>
+              <div class="settings-body">
+                <h3>Idioma que aprendes · Target language</h3>
+                <p>Elige entre más de 7.900 idiomas del mundo. La práctica, las lecciones, los retos y la evaluación se generan 100% en el idioma que elijas.</p>
+                <div class="setting-row language-current-row">
+                  <span>Idioma activo · Active language</span>
+                  <strong id="settings-language">English</strong>
+                </div>
+                <button class="btn-primary small" id="open-language-settings"><svg class="icon"><use href="#i-globe"></use></svg> Cambiar idioma · Change language</button>
+                <p class="hint" id="settings-language-hint">English · en · 7.923 idiomas disponibles</p>
+              </div>
+            </section>
+
+            <section class="settings-card">
+              <div class="settings-icon"><svg class="icon"><use href="#i-cpu"></use></svg></div>
+              <div class="settings-body">
+                <h3>Modelo de IA</h3>
+                <p>El cerebro que conversa y evalúa tus retos. Los fallbacks se activan solos si el principal falla.</p>
+                <select id="model-select" class="select"></select>
+                <p class="hint" id="model-hint">Cargando modelos…</p>
+              </div>
+            </section>
+
+            <section class="settings-card">
+              <div class="settings-icon"><svg class="icon"><use href="#i-target"></use></svg></div>
+              <div class="settings-body">
+                <h3>Your learner profile</h3>
+                <p>Ava adapta el nivel, los temas y los retos a ti. Sé concreto: esto mejora mucho la práctica.</p>
+                <div class="profile-grid">
+                  <div class="field">
+                    <label for="profile-level">Nivel objetivo</label>
+                    <select id="profile-level" class="select">
+                      <option value="B2">B2 — upper-intermediate</option>
+                      <option value="C1">C1 — advanced</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="profile-goal">Tu objetivo</label>
+                    <input id="profile-goal" maxlength="300" placeholder="ej. Speak confidently in job interviews">
+                  </div>
+                </div>
+                <div class="field" style="margin-top: 10px;">
+                  <label for="profile-interests">Temas que te interesan</label>
+                  <input id="profile-interests" maxlength="300" placeholder="ej. technology, films, travel, leadership">
+                </div>
+                <div class="form-actions" style="justify-content: flex-start; margin-top: 12px;">
+                  <button class="btn-primary small" id="profile-save">Save profile</button>
+                  <button class="btn-ghost small" id="retake-placement">Take placement test</button>
+                  <span class="hint" id="profile-status"></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-card">
+              <div class="settings-icon"><svg class="icon"><use href="#i-volume"></use></svg></div>
+              <div class="settings-body">
+                <h3>Voz de Ava</h3>
+                <p>Lee las respuestas y los model answers con la voz neural de Edge TTS en el idioma activo, con espeak o la voz del navegador como respaldo. Si no oyes nada, revisa el volumen del sistema.</p>
+                <div class="setting-row">
+                  <span>Respuestas habladas</span>
+                  <button class="switch" id="voice-switch" role="switch" aria-checked="false"><span></span></button>
+                </div>
+                <button class="btn-ghost small" id="voice-test">Probar voz</button>
+                <p class="hint" id="voice-engine">Voz neural: AvaNeural · en-US</p>
+              </div>
+            </section>
+
+            <section class="settings-card">
+              <div class="settings-icon"><svg class="icon"><use href="#i-mic"></use></svg></div>
+              <div class="settings-body">
+                <h3>Mic & privacy</h3>
+                <p>La grabación ocurre en tu equipo y el audio se borra después de transcribirlo. La transcripción usa Google Speech; si prefieres, escribe tu respuesta en el Speaking Lab.</p>
+                <div class="info-strip" id="stt-status"><span class="pulse-dot"></span> Comprobando micrófono…</div>
+              </div>
+            </section>
+
+            <section class="settings-card">
+              <div class="settings-icon"><svg class="icon"><use href="#i-spark"></use></svg></div>
+              <div class="settings-body">
+                <h3>Personalización</h3>
+                <p>Así te saluda Ava al abrir la aplicación.</p>
+                <div class="field inline-field">
+                  <label for="name-input">Tu nombre</label>
+                  <input id="name-input" placeholder="Nicolas" maxlength="40">
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-card">
+              <div class="settings-icon"><svg class="icon"><use href="#i-database"></use></svg></div>
+              <div class="settings-body">
+                <h3>System</h3>
+                <p>Estado de esta instancia local.</p>
+                <div class="system-grid">
+                  <div><span>Versión</span><strong id="info-version">—</strong></div>
+                  <div><span>Lecciones</span><strong id="info-attempts">—</strong></div>
+                  <div><span>Modelo</span><strong id="info-model">—</strong></div>
+                  <div><span>Uptime</span><strong id="info-uptime">—</strong></div>
+                  <div><span>Usuario</span><strong id="info-user">—</strong></div>
+                  <div><span>Host</span><strong id="info-host">—</strong></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-card danger-card">
+              <div class="settings-icon"><svg class="icon"><use href="#i-trash"></use></svg></div>
+              <div class="settings-body">
+                <h3>Reset conversation</h3>
+                <p>Borra el historial del chat. El cuaderno, el progreso y tu perfil se conservan.</p>
+                <button class="btn-danger" id="clear-history">Clear chat history</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="lesson-overlay hidden" id="lesson-overlay">
+    <div class="lesson-shell">
+      <header class="lesson-top">
+        <button class="lesson-close" id="lesson-close" aria-label="Close lesson">✕</button>
+        <div class="lesson-progress"><i id="lesson-progress-bar"></i></div>
+        <span class="lesson-counter" id="lesson-counter">1 / 4</span>
+      </header>
+      <div class="lesson-main">
+        <p class="eyebrow" id="lesson-unit">CHAPTER 01</p>
+        <div class="lesson-q-col">
+          <h2 id="lesson-question">Question</h2>
+          <div class="lesson-context" id="lesson-context"></div>
+        </div>
+        <div class="lesson-body" id="lesson-body"></div>
+      </div>
+      <footer class="lesson-footer">
+        <div class="lesson-feedback hidden" id="lesson-feedback"></div>
+        <button class="btn-primary lesson-check" id="lesson-check" disabled>Check</button>
+        <button class="btn-primary lesson-continue hidden" id="lesson-continue">Continue</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="onboarding-overlay hidden" id="onboarding-overlay">
+    <div class="onboarding-shell">
+      <button class="onboarding-close" id="onboarding-close" aria-label="Close">✕</button>
+
+      <section class="onboarding-step" id="onboarding-intro">
+        <div class="onboarding-seal"><span>A</span><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="eyebrow">WELCOME TO AVA · WORLD LANGUAGE STUDIO</p>
+        <h1>Real language.<br><em>Not textbook language.</em></h1>
+        <p class="onboarding-lead onboarding-lead-es" lang="es">Bienvenido a tu estudio de idiomas real: conversación, trabajo, planes, bromas, mensajes y las frases que te hacen sonar humano.</p>
+        <p class="onboarding-lead" lang="en">This is a studio for the language people actually speak: small talk, work chats, plans, jokes, texting and the phrases that make you sound human.</p>
+        <div class="onboarding-language">
+          <p><span lang="es">Idioma que vas a aprender:</span> <span lang="en">Language you'll learn:</span> <strong id="intro-language">English</strong></p>
+          <button class="btn-ghost small" id="onboarding-language"><svg class="icon"><use href="#i-globe"></use></svg> Elegir idioma · Choose language</button>
+        </div>
+        <p class="onboarding-small" lang="es">Más de 7.900 idiomas disponibles. La práctica será 100% en el idioma que elijas.</p>
+        <p class="onboarding-small" lang="en">More than 7,900 languages available. Practice will be 100% in the language you choose.</p>
+        <ul class="onboarding-points">
+          <li><strong>10 questions · 10 preguntas</strong><span lang="es">para ubicarte entre B2 y C1</span><span lang="en">to place you between B2 and C1</span></li>
+          <li><strong>No performance · Sin notas</strong><span lang="es">solo ajusta tu estudio</span><span lang="en">it only shapes your studio</span></li>
+          <li><strong>2 minutes · 2 minutos</strong><span lang="es">y puedes repetirlo cuando quieras</span><span lang="en">and you can retake it later</span></li>
+        </ul>
+        <div class="onboarding-actions">
+          <button class="btn-primary" id="start-placement">Take the placement test <span class="btn-arrow">→</span></button>
+          <button class="btn-ghost" id="hear-ava"><svg class="icon"><use href="#i-volume"></use></svg> Hear Ava · Escuchar a Ava</button>
+          <button class="btn-ghost" id="onboarding-skip">Maybe later · Quizás luego</button>
+        </div>
+        <p class="onboarding-small" lang="es">Sin inglés de examen: el resultado ajusta tu nivel y tus recomendaciones.</p>
+        <p class="onboarding-small" lang="en">No exam English: the result shapes your level and recommendations.</p>
+      </section>
+
+      <section class="onboarding-step hidden" id="onboarding-test">
+        <p class="eyebrow">PLACEMENT TEST</p>
+        <div class="placement-top">
+          <span id="placement-focus">Vocabulary</span>
+          <span id="placement-counter">1 / 10</span>
+        </div>
+        <div class="placement-progress"><i id="placement-bar"></i></div>
+        <h2 id="placement-question">Question</h2>
+        <div class="option-list" id="placement-options"></div>
+        <div class="onboarding-actions placement-actions">
+          <button class="btn-primary" id="placement-next" disabled>Next <span class="btn-arrow">→</span></button>
+          <button class="btn-ghost" id="placement-exit">Exit test</button>
+        </div>
+      </section>
+
+      <section class="onboarding-step hidden" id="onboarding-result">
+        <div class="onboarding-seal result-seal"><span>A</span><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="eyebrow">YOUR PLACEMENT</p>
+        <h1 class="placement-level" id="placement-level">B2</h1>
+        <p class="placement-label" id="placement-label"></p>
+        <div class="placement-score"><strong id="placement-score">0 / 10</strong><span>correct answers</span></div>
+        <p class="placement-message" id="placement-message"></p>
+        <div class="onboarding-actions">
+          <button class="btn-primary" id="placement-enter">Enter the studio <span class="btn-arrow">→</span></button>
+          <button class="btn-ghost" id="placement-retry">Retake test</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="language-overlay hidden" id="language-modal" role="dialog" aria-modal="true" aria-labelledby="language-modal-title">
+    <div class="language-shell">
+      <header class="language-head">
+        <div>
+          <p class="eyebrow">IDIOMA · LANGUAGE</p>
+          <h2 id="language-modal-title">Elige tu idioma · Choose your language</h2>
+        </div>
+        <button class="lesson-close" id="language-close" aria-label="Cerrar idioma">✕</button>
+      </header>
+      <div class="language-current-box">
+        <span><span lang="es">Idioma activo</span> · <span lang="en">Active language</span></span>
+        <strong id="language-current">English</strong>
+        <span class="hint" id="language-count"></span>
+      </div>
+      <div class="search-box language-search-box">
+        <svg class="icon"><use href="#i-search"></use></svg>
+        <input id="language-search" placeholder="Busca: ruso, bielorruso, español, English, русский…" autocomplete="off" aria-label="Buscar idioma">
+      </div>
+      <p class="section-label">POPULARES · POPULAR</p>
+      <div class="language-chips" id="language-popular"></div>
+      <p class="section-label" id="language-results-label">RESULTADOS · RESULTS</p>
+      <div class="language-results" id="language-results"></div>
+      <p class="language-foot" id="language-foot">Más de 7.900 idiomas ISO 639-3. El contenido de práctica se crea 100% en el idioma que elijas.</p>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script>
+    window.AVA_TOKEN = "__AVA_TOKEN__";
+    window.AVA_VERSION = "__AVA_VERSION__";
+  </script>
+  <script src="/static/app.js?v=17"></script>
+</body>
+</html>

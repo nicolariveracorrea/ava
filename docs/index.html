@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ava — World Language Studio</title>
+  <meta name="description" content="Ava: estudio local con IA para aprender cualquiera de los 7.923 idiomas del catálogo ISO 639-3, con práctica 100 % en el idioma que elijas.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark">A</span>
+        <span>
+          <strong>AVA</strong>
+          <small>World Language Studio</small>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a href="#idiomas">Idiomas</a>
+        <a href="#pipeline">Cómo funciona</a>
+        <a href="#galeria">Capturas</a>
+        <a href="#abrir">Abrir</a>
+        <a class="btn btn-ghost" href="https://github.com/nicolariveracorrea/ava" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow">Ava · World Language Studio</div>
+        <h1>Aprende cualquier idioma.<br><em>En serio: cualquiera.</em></h1>
+        <p class="lead">
+          Ava es un estudio local con IA para aprender idiomas reales, no de libro.
+          Elige entre los <strong>7.923 idiomas del catálogo ISO 639-3</strong> y practica
+          lecciones, conversación, test de nivel y speaking <strong>100 % en tu idioma meta</strong>.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#idiomas">Explorar idiomas</a>
+          <a class="btn btn-ghost" href="https://github.com/nicolariveracorrea/ava" target="_blank" rel="noopener">Ver código en GitHub</a>
+        </div>
+        <div class="hero-meta">
+          <span class="pill">Introducción bilingüe ES + EN</span>
+          <span class="pill">Inglés · Español · Русский · Беларуская · +7.919 más</span>
+          <span class="pill">NVIDIA NIM + Edge TTS</span>
+        </div>
+      </div>
+      <div class="shot-card">
+        <img src="screenshot.png" alt="Captura del estudio neón de Ava" loading="eager">
+      </div>
+    </div>
+
+    <section id="idiomas">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Catálogo mundial</div>
+            <h2>Busca tu idioma</h2>
+          </div>
+          <p>Buscador real sobre el catálogo ISO 639-3. Prueba con “ruso”, “bielorruso”, “белорусский”, “español”, “jp” o “bel”.</p>
+        </div>
+        <div class="lang-box">
+          <div class="lang-top">
+            <div class="lang-count"><strong id="catalog-count">7.923</strong> idiomas disponibles en Ava</div>
+            <div class="chips" id="lang-chips"></div>
+          </div>
+          <div class="search-row">
+            <input id="lang-search" type="search" placeholder="Busca un idioma: ruso, bielorruso, English, español, 日本語…" autocomplete="off" aria-label="Buscar idioma">
+          </div>
+          <div class="lang-results" id="lang-results"></div>
+          <p class="lang-more" id="lang-more"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Qué trae</div>
+            <h2>Un estudio completo, no un traductor</h2>
+          </div>
+          <p>La interfaz y el motor corren en tu máquina; tu clave de API nunca se sube al repositorio.</p>
+        </div>
+        <div class="features">
+          <article class="card">
+            <div class="ico">🌍</div>
+            <h3>7.923 idiomas</h3>
+            <p>Catálogo ISO 639-3 completo con buscador por nombre en inglés, español o nativo, código ISO y alias. Inglés y los idiomas populares tienen voces curadas.</p>
+          </article>
+          <article class="card">
+            <div class="ico">🗣️</div>
+            <h3>Inmersión 100 % en tu idioma</h3>
+            <p>Ava coach, correcciones, lecciones, placement y retos de speaking se generan y responden en el idioma meta. El inglés conserva su currículo curado de 72 ejercicios.</p>
+          </article>
+          <article class="card">
+            <div class="ico">🎯</div>
+            <h3>Speaking Lab con feedback CEFR</h3>
+            <p>Retos B2–C1, grabación desde el navegador, transcripción en el locale activo y feedback con scores, correcciones, upgrade C1 y model answer.</p>
+          </article>
+          <article class="card">
+            <div class="ico">🔊</div>
+            <h3>Voz multiidioma</h3>
+            <p>Edge TTS neural para inglés, español, ruso, etc.; búsqueda automática de voz para el resto y fallback al TTS del navegador o espeak-ng.</p>
+          </article>
+          <article class="card">
+            <div class="ico">🧠</div>
+            <h3>Contenido generado y cacheado</h3>
+            <p>Para idiomas distintos del inglés, Ava genera capítulos, lecciones, test y retos con validación estricta y los guarda en SQLite para no repetir la generación.</p>
+          </article>
+          <article class="card">
+            <div class="ico">🔒</div>
+            <h3>Local y privado</h3>
+            <p>Servidor Python local con SQLite, token aleatorio por sesión, sin ejecutar shell ni tocar archivos. La API key vive solo en tu `.env` local.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="galeria">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Por dentro</div>
+            <h2>Así se ve Ava</h2>
+          </div>
+          <p>Bienvenida bilingüe, test de nivel, estudio y sesión de práctica.</p>
+        </div>
+        <div class="gallery">
+          <figure><img src="onboarding.png" alt="Introducción bilingüe de Ava" loading="lazy"><figcaption>Intro bilingüe ES + EN + selector de idioma</figcaption></figure>
+          <figure><img src="placement.png" alt="Test de nivel" loading="lazy"><figcaption>Placement test de 10 preguntas en el idioma meta</figcaption></figure>
+          <figure><img src="lesson.png" alt="Lección de Ava" loading="lazy"><figcaption>Lecciones de 4 pasos con feedback inmediato</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="abrir">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Local-first</div>
+            <h2>Cómo abrirla en tu compu</h2>
+          </div>
+          <p>GitHub Pages aloja esta portada estática. La app completa necesita el servidor local porque usa tu clave de NVIDIA y SQLite.</p>
+        </div>
+        <div class="run-grid">
+          <div class="run-steps">
+            <div class="step"><b>1</b><p>Clona el repo y entra a la carpeta.</p></div>
+            <div class="step"><b>2</b><p>Crea tu `.env` con `NVIDIA_API_KEY` (usa el modelo NVIDIA NIM que prefieras).</p></div>
+            <div class="step"><b>3</b><p>Arranca en modo web o ventana nativa PySide6.</p></div>
+            <div class="note">Esta página de GitHub Pages es la vitrina del proyecto: el chat, la voz y la generación de contenido corren en tu servidor local, no en el navegador público.</div>
+          </div>
+          <pre><code>git clone https://github.com/nicolariveracorrea/ava.git
+cd ava
+printf "NVIDIA_API_KEY=tu_clave_aqui\n" &gt; .env
+
+# modo web (http://127.0.0.1:8777)
+./web.sh
+
+# o ventana nativa
+./app.sh</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap footer-row">
+      <span>Ava · World Language Studio — estudio local con IA para aprender idiomas reales.</span>
+      <a href="https://github.com/nicolariveracorrea/ava" target="_blank" rel="noopener">github.com/nicolariveracorrea/ava</a>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

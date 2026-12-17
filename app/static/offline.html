@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ava — Sin conexión</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center; background: #f4efe6; color: #1c1c1c;
+      font-family: Georgia, "Times New Roman", serif; text-align: center;
+      background-image: radial-gradient(rgba(28,28,28,.035) .65px, transparent .65px);
+      background-size: 4px 4px;
+    }
+    .mark {
+      width: 96px; height: 96px; margin: 0 auto 24px; border-radius: 50%;
+      display: grid; place-items: center; background: #1c1c1c; color: #f4efe6;
+      border: 2px solid #d9552f; font-size: 52px; box-shadow: 0 18px 40px rgba(28,28,28,.16);
+      position: relative;
+    }
+    .mark::after {
+      content: ""; position: absolute; bottom: 17px; width: 28px; height: 2px;
+      background: linear-gradient(90deg, #d9552f 0 20%, #e9b949 20% 40%, #3155ff 40% 60%, #e9b949 60% 80%, #d9552f 80%);
+    }
+    h1 { font-size: 22px; letter-spacing: .12em; margin: 0 0 10px; font-weight: 400; }
+    p { max-width: 420px; color: #6b6259; font-family: "Inter", "Segoe UI", sans-serif; font-size: 13px; line-height: 1.6; }
+    code { color: #d9552f; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">A</div>
+    <h1>AVA · REAL-ENGLISH STUDIO</h1>
+    <p>El núcleo local no está disponible.<br>Arranca la aplicación con <code>./app.sh</code> y vuelve a intentarlo.</p>
+  </main>
+</body>
+</html>

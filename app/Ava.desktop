@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Ava — Real-English Studio
+GenericName=Real-English coach
+Comment=Studio de inglés real: lecciones, speaking, XP y progreso
+Exec=/home/nicolas/ava/app.sh
+TryExec=/home/nicolas/ava/app.sh
+Icon=/home/nicolas/ava/app/static/icon-512.png
+Terminal=false
+StartupNotify=true
+StartupWMClass=Ava
+Categories=Education;Languages;Utility;
+Keywords=english;tutor;coach;speaking;cefr;ingles;aprender;
