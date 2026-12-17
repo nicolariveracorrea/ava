@@ -6,8 +6,6 @@ Puedes aprender **cualquiera de los 7.923 idiomas** del catálogo ISO 639-3 (ing
 
 Nada de copiar la interfaz de otra app: la estructura es un estudio editorial propio, ahora en modo neón.
 
-![Bienvenida a Ava](docs/onboarding.png)
-
 ![Estudio neón](docs/screenshot.png)
 
 ![Sesión de Ava](docs/lesson.png)
@@ -303,7 +301,6 @@ ava/
 │   └── config.py
 ├── vendor/                # SpeechRecognition + edge-tts
 ├── voices/                # (reservado para muestras/modelos locales)
-├── docs/onboarding.png
 ├── docs/placement.png
 ├── docs/screenshot.png
 ├── docs/lesson.png

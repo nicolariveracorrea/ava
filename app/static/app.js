@@ -2163,7 +2163,7 @@
     const body = $("#lesson-body");
     body.innerHTML = "";
     $("#lesson-context").textContent = isEnglish()
-      ? "Real English, not textbook English. Notice what makes it sound natural."
+      ? "Notice what makes it sound natural in real life."
       : `Practica ${lang.native || lang.name} real, no de libro. Fíjate en lo que suena natural.`;
 
     if (exercise.type === "choice" || exercise.type === "fill" || exercise.type === "listen") {

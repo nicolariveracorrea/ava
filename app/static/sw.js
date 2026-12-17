@@ -1,10 +1,10 @@
 /* Ava — service worker (PWA) */
-const CACHE = "ava-shell-v17";
+const CACHE = "ava-shell-v18";
 const ASSETS = [
   "/static/styles.css",
   "/static/theme-studio.css",
   "/static/theme-neon.css",
-  "/static/app.js?v=17",
+  "/static/app.js?v=18",
   "/static/icon.svg",
   "/static/icon-64.png",
   "/static/icon-192.png",
