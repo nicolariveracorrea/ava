@@ -546,10 +546,128 @@
     });
   }
 
+  // ------------------------------------------------------------ support (NVIDIA NIM via local backend)
+
+  const SUPPORT_ENDPOINT = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(window.location.origin)
+    ? "/api/support"
+    : "http://127.0.0.1:8777/api/support";
+  let supportHistory = [];
+  let supportBusy = false;
+
+  function addSupportMessage(text, role = "bot", isError = false, extraClass = "") {
+    const chat = $("#support-chat");
+    if (!chat) return null;
+    const bubble = document.createElement("div");
+    bubble.className = `support-msg ${role}${isError ? " error" : ""}${extraClass ? ` ${extraClass}` : ""}`;
+    const label = document.createElement("span");
+    label.className = "support-role";
+    label.textContent = role === "user" ? "Tú" : "Ava Support";
+    const body = document.createElement("p");
+    body.textContent = text;
+    bubble.append(label, body);
+    chat.appendChild(bubble);
+    chat.scrollTop = chat.scrollHeight;
+    return bubble;
+  }
+
+  function setSupportStatus(connected, text) {
+    const dot = $("#support-dot");
+    const status = $("#support-status-text");
+    if (dot) dot.classList.toggle("off", !connected);
+    if (status && text) status.textContent = text;
+  }
+
+  async function askSupport(rawQuestion) {
+    const question = String(rawQuestion || "").trim();
+    if (!question || supportBusy) return;
+    const input = $("#support-input");
+    const button = $("#support-send");
+    if (question.length < 2) return;
+    supportBusy = true;
+    if (button) button.disabled = true;
+    if (input) input.value = "";
+    addSupportMessage(question, "user");
+    const typing = addSupportMessage("Pensando con NVIDIA NIM…", "bot", false, "typing");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 75000);
+    try {
+      const response = await fetch(SUPPORT_ENDPOINT, {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: question,
+          history: supportHistory.slice(-6),
+        }),
+        signal: controller.signal,
+      });
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (error) {
+        data = null;
+      }
+      if (!response.ok) {
+        throw new Error((data && data.error) || `HTTP ${response.status}`);
+      }
+      const answer = String((data && data.answer) || "").trim();
+      if (!answer) throw new Error("Ava no devolvió respuesta.");
+      if (typing) typing.remove();
+      addSupportMessage(answer, "bot");
+      supportHistory.push({ role: "user", content: question });
+      supportHistory.push({ role: "assistant", content: answer });
+      supportHistory = supportHistory.slice(-10);
+      setSupportStatus(true, "Conectado a Ava local · respuestas con NVIDIA NIM");
+    } catch (error) {
+      if (typing) typing.remove();
+      const timedOut = error && error.name === "AbortError";
+      const offline = error instanceof TypeError || timedOut;
+      const message = offline
+        ? (timedOut
+          ? "Ava local tardó demasiado en responder. Revisa tu conexión/modelo o vuelve a intentar; también puedes abrir un issue en GitHub."
+          : "No pude conectar con Ava local en http://127.0.0.1:8777. Abre Ava en tu compu con `cd ~/ava && ./web.sh` y vuelve a intentar. Si estás en otro dispositivo, este navegador bloquea localhost o quieres reportar algo, abre un issue en GitHub.")
+        : (error.message || "No se pudo obtener respuesta.");
+      addSupportMessage(message, "bot", true);
+      setSupportStatus(false, "Sin conexión con el soporte IA local · abre un issue para ayuda");
+    } finally {
+      clearTimeout(timer);
+      supportBusy = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  function initSupport() {
+    const form = $("#support-form");
+    const input = $("#support-input");
+    if (form) {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (input) askSupport(input.value);
+      });
+    }
+    if (input) {
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          askSupport(input.value);
+        }
+      });
+    }
+    const suggestions = $("#support-suggestions");
+    if (suggestions) {
+      suggestions.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-question]");
+        if (!button) return;
+        askSupport(button.dataset.question);
+      });
+    }
+  }
+
   function ready() {
     init();
     initPwa();
     initAuth();
+    initSupport();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);

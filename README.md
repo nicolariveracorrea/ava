@@ -210,6 +210,12 @@ Frases de chats, oficinas, bares, planes y conversaciones reales. Cada explicaci
 
 ---
 
+## ❓ Soporte de dudas e inquietudes
+
+La landing publicada incluye una sección **Dudas e inquietudes** con preguntas rápidas y chat de soporte. Como GitHub Pages es estático y no puede guardar una API key de NVIDIA sin exponerla, el chat llama al backend local `POST /api/support` (CORS limitado al origen de GitHub Pages y a localhost). Ese endpoint usa `AGENT.client` (NVIDIA NIM) con un prompt de soporte, límite de tasa y sin exponer claves ni prompts. Si Ava local no está corriendo, la web muestra el enlace para abrir un issue en GitHub.
+
+---
+
 ## 🧠 Stack
 
 - **Cerebro:** NVIDIA NIM (`nvidia/nemotron-3-ultra-550b-a55b`) con fallbacks.

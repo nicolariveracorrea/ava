@@ -294,3 +294,65 @@ body.auth-locked footer.site { display: none; }
   .admin-overlay { padding: 10px; align-items: start; }
   .auth-card { padding: 24px 20px; }
 }
+
+/* ---------- Support / Q&A (NVIDIA NIM local bridge) ---------- */
+.support-box {
+  padding: 20px; border-radius: 24px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(20, 28, 23, .72), rgba(9, 13, 11, .85));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+}
+.support-chat {
+  display: grid; gap: 12px; max-height: 420px; overflow-y: auto;
+  padding: 6px 4px 14px; margin-bottom: 12px;
+}
+.support-msg {
+  max-width: 88%; padding: 12px 14px; border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .035);
+}
+.support-msg.user {
+  justify-self: end; border-color: rgba(198, 255, 0, .22);
+  background: rgba(198, 255, 0, .07);
+}
+.support-msg.error { border-color: rgba(255, 92, 154, .3); background: rgba(255, 92, 154, .06); }
+.support-msg.typing { opacity: .75; }
+.support-role {
+  display: block; margin-bottom: 5px; color: var(--lime);
+  font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+}
+.support-msg.user .support-role { color: var(--cyan); }
+.support-msg p { margin: 0; white-space: pre-wrap; line-height: 1.55; font-size: 14px; color: var(--ink); }
+.support-suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.support-suggestions button {
+  cursor: pointer; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-family: inherit;
+  border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04); color: #d7e4da;
+}
+.support-suggestions button:hover { border-color: var(--lime); color: var(--lime); }
+.support-form { display: flex; gap: 10px; align-items: stretch; }
+.support-form textarea {
+  flex: 1; resize: vertical; min-height: 54px; max-height: 180px; padding: 12px 14px;
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, .13); background: rgba(0, 0, 0, .3);
+  color: var(--ink); font-family: inherit; font-size: 15px; outline: none;
+}
+.support-form textarea:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(198, 255, 0, .12); }
+.support-form button { align-self: stretch; min-width: 110px; justify-content: center; }
+.support-form button:disabled { opacity: .55; cursor: wait; }
+.support-status {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px;
+  color: var(--muted); font-size: 12px;
+}
+.support-status a { color: var(--lime); text-decoration: none; margin-left: auto; }
+.support-status a:hover { text-decoration: underline; }
+.support-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--lime);
+  box-shadow: 0 0 10px var(--lime); flex: 0 0 auto;
+}
+.support-dot.off { background: #ff8ea8; box-shadow: 0 0 10px rgba(255, 92, 154, .7); }
+.support-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.support-note code { color: var(--lime); }
+@media (max-width: 620px) {
+  .support-box { padding: 15px; }
+  .support-form { flex-direction: column; }
+  .support-form button { min-height: 44px; }
+  .support-status a { margin-left: 0; }
+  .support-msg { max-width: 96%; }
+}

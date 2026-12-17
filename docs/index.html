@@ -58,6 +58,7 @@
       <nav class="nav-links">
         <a href="#idiomas">Idiomas</a>
         <a href="#pipeline">Cómo funciona</a>
+        <a href="#soporte">Dudas</a>
         <a href="#galeria">Capturas</a>
         <button class="btn btn-primary" id="install-app" type="button" hidden>Instalar app</button>
         <button class="btn btn-primary" id="open-admin" type="button" hidden>Dashboard</button>
@@ -156,6 +157,42 @@
             <h3>Local y privado</h3>
             <p>Servidor Python local con SQLite, token aleatorio por sesión, sin ejecutar shell ni tocar archivos. La API key vive solo en tu `.env` local.</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="soporte">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Soporte con NVIDIA NIM</div>
+            <h2>Dudas e inquietudes</h2>
+          </div>
+          <p>Pregunta lo que quieras sobre Ava: instalación, idiomas, voz, PWA, dashboard o uso local. Las respuestas en vivo las genera el backend local de Ava con la API de NVIDIA; tu clave nunca se expone en esta página.</p>
+        </div>
+        <div class="support-box">
+          <div class="support-chat" id="support-chat" aria-live="polite">
+            <div class="support-msg bot">
+              <span class="support-role">Ava Support</span>
+              <p>¡Hola! Soy el soporte de Ava. Pregúntame por la instalación, los 7.923 idiomas, el dashboard admin, la voz o la PWA. Para respuestas en vivo con NVIDIA necesitas tener Ava corriendo en tu compu; si no, igual te dejo el enlace para abrir un issue.</p>
+            </div>
+          </div>
+          <div class="support-suggestions" id="support-suggestions">
+            <button type="button" data-question="¿Cómo instalo y abro Ava en mi compu?">¿Cómo instalo Ava?</button>
+            <button type="button" data-question="¿Cómo cambio el idioma que quiero aprender?">¿Cómo cambio de idioma?</button>
+            <button type="button" data-question="¿Cómo funciona el dashboard de admin del sitio?">¿Cómo funciona el dashboard?</button>
+            <button type="button" data-question="¿Hace falta tener la app local abierta para usar el soporte con IA?">¿Hace falta Ava local?</button>
+          </div>
+          <form id="support-form" class="support-form" novalidate>
+            <textarea id="support-input" rows="2" maxlength="800" placeholder="Escribe tu duda o inquietud…" aria-label="Escribe tu duda"></textarea>
+            <button class="btn btn-primary" id="support-send" type="submit">Preguntar</button>
+          </form>
+          <div class="support-status" id="support-status">
+            <span class="support-dot" id="support-dot"></span>
+            <span id="support-status-text">Soporte IA: usa Ava local con NVIDIA NIM (`cd ~/ava && ./web.sh`)</span>
+            <a href="https://github.com/nicolariveracorrea/ava/issues/new" target="_blank" rel="noopener">Abrir issue en GitHub</a>
+          </div>
+          <p class="support-note">GitHub Pages es estático: no puede guardar una API key de NVIDIA sin exponerla. El chat de dudas llama a <code>http://127.0.0.1:8777/api/support</code> en tu máquina, que sí usa tu clave local de forma segura. Si no tienes Ava local abierta, puedes abrir un issue o escribir tu duda abajo para ver la ayuda disponible.</p>
         </div>
       </div>
     </section>
