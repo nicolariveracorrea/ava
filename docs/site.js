@@ -3,9 +3,400 @@
 
   const $ = (selector) => document.querySelector(selector);
   const POPULAR = ["eng", "spa", "rus", "bel", "ukr", "fra", "deu", "por", "ara", "zho", "jpn", "hin"];
+  const AUTH_USERS_KEY = "ava.pages.users.v1";
+  const AUTH_SESSION_KEY = "ava.pages.session.v1";
+  const PBKDF2_ITERATIONS = 120000;
+  const DEFAULT_ADMIN = {
+    username: "admin",
+    role: "admin",
+    salt: "3OW9E/rN03aOP2lk5Y8vNQ==",
+    hash: "mBCNlM2vvH5BPZ9jwQnK70hgGDuS470ILMK4/qhy8oc=",
+  };
   let catalog = [];
   let byId = new Map();
   let activeChip = "";
+  let authMode = "login";
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[char]));
+  }
+
+  function bytesToBase64(bytes) {
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary);
+  }
+
+  async function derivePassword(password, saltB64) {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error("Este navegador no soporta WebCrypto.");
+    }
+    const encoder = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]
+    );
+    const salt = Uint8Array.from(atob(saltB64), (char) => char.charCodeAt(0));
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+      keyMaterial,
+      256
+    );
+    return bytesToBase64(new Uint8Array(bits));
+  }
+
+  function randomSalt() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return bytesToBase64(bytes);
+  }
+
+  function loadUsers() {
+    try {
+      const raw = localStorage.getItem(AUTH_USERS_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+    } catch (error) {
+      /* storage corrupto: se regenera */
+    }
+    const seeded = [{ ...DEFAULT_ADMIN, createdAt: new Date().toISOString(), lastLogin: null }];
+    saveUsers(seeded);
+    return seeded;
+  }
+
+  function saveUsers(users) {
+    try {
+      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+    } catch (error) {
+      /* almacenamiento no disponible */
+    }
+  }
+
+  function findUser(users, username) {
+    const normalized = String(username || "").trim().toLowerCase();
+    return users.find((user) => String(user.username).toLowerCase() === normalized) || null;
+  }
+
+  function currentSession() {
+    try {
+      const raw = localStorage.getItem(AUTH_SESSION_KEY);
+      if (!raw) return null;
+      const session = JSON.parse(raw);
+      if (!session || !session.username) return null;
+      return findUser(loadUsers(), session.username);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function setSession(user) {
+    try {
+      if (user) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ username: user.username }));
+      else localStorage.removeItem(AUTH_SESSION_KEY);
+    } catch (error) {
+      /* noop */
+    }
+  }
+
+  function applySessionUI(user) {
+    const locked = !user;
+    document.body.classList.toggle("auth-locked", locked);
+    const authScreen = $("#auth-screen");
+    if (authScreen) authScreen.classList.toggle("hidden", !locked);
+    const chip = $("#user-chip");
+    const name = $("#user-name");
+    const adminButton = $("#open-admin");
+    const logout = $("#logout-btn");
+    if (chip) chip.hidden = locked;
+    if (name) name.textContent = user ? user.username : "—";
+    if (adminButton) adminButton.hidden = locked || !user || user.role !== "admin";
+    if (logout) logout.hidden = locked;
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const register = mode === "register";
+    const title = $("#auth-title");
+    const eyebrow = $("#auth-eyebrow");
+    const lead = $("#auth-lead");
+    const confirmRow = $("#auth-confirm-row");
+    const confirm = $("#auth-confirm");
+    const submit = $("#auth-submit");
+    const switcher = $("#auth-switch");
+    const pass = $("#auth-pass");
+    if (title) title.textContent = register ? "Crear cuenta" : "Inicia sesión";
+    if (eyebrow) eyebrow.textContent = register ? "NUEVA CUENTA" : "ACCESO PRIVADO";
+    if (lead) lead.textContent = register
+      ? "Crea tu cuenta de usuario para entrar a Ava. El panel de administración es solo para admins."
+      : "Entra con tu cuenta para explorar Ava. Si eres admin, tendrás acceso al panel de administración.";
+    if (confirmRow) confirmRow.classList.toggle("hidden", !register);
+    if (confirm) confirm.required = register;
+    if (pass) pass.autocomplete = register ? "new-password" : "current-password";
+    if (submit) submit.textContent = register ? "Crear cuenta" : "Entrar";
+    if (switcher) switcher.textContent = register ? "¿Ya tienes cuenta? Iniciar sesión" : "¿No tienes cuenta? Crear cuenta";
+    showAuthError("");
+  }
+
+  function showAuthError(message) {
+    const box = $("#auth-error");
+    if (!box) return;
+    box.textContent = message || "";
+    box.classList.toggle("hidden", !message);
+  }
+
+  async function handleAuthSubmit(event) {
+    event.preventDefault();
+    const username = $("#auth-user").value.trim().toLowerCase();
+    const password = $("#auth-pass").value;
+    const users = loadUsers();
+    showAuthError("");
+    if (!username || !password) {
+      showAuthError("Escribe tu usuario y contraseña.");
+      return;
+    }
+    if (authMode === "register") {
+      const confirm = $("#auth-confirm").value;
+      if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
+        showAuthError("El usuario debe tener 3–24 caracteres (minúsculas, números, . _ -).");
+        return;
+      }
+      if (password.length < 6) {
+        showAuthError("La contraseña debe tener al menos 6 caracteres.");
+        return;
+      }
+      if (password !== confirm) {
+        showAuthError("Las contraseñas no coinciden.");
+        return;
+      }
+      if (findUser(users, username)) {
+        showAuthError("Ese usuario ya existe.");
+        return;
+      }
+      try {
+        const salt = randomSalt();
+        const hash = await derivePassword(password, salt);
+        const user = {
+          username,
+          role: "user",
+          salt,
+          hash,
+          createdAt: new Date().toISOString(),
+          lastLogin: new Date().toISOString(),
+        };
+        users.push(user);
+        saveUsers(users);
+        setSession(user);
+        $("#auth-form").reset();
+        applySessionUI(user);
+      } catch (error) {
+        showAuthError(error.message || "No se pudo crear la cuenta.");
+      }
+      return;
+    }
+    const user = findUser(users, username);
+    if (!user) {
+      showAuthError("Usuario o contraseña incorrectos.");
+      return;
+    }
+    try {
+      const hash = await derivePassword(password, user.salt);
+      if (hash !== user.hash) {
+        showAuthError("Usuario o contraseña incorrectos.");
+        return;
+      }
+      user.lastLogin = new Date().toISOString();
+      saveUsers(users);
+      setSession(user);
+      $("#auth-form").reset();
+      applySessionUI(user);
+    } catch (error) {
+      showAuthError(error.message || "No se pudo iniciar sesión.");
+    }
+  }
+
+  function formatAdminDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleString("es-ES", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderAdmin() {
+    const session = currentSession();
+    if (!session || session.role !== "admin") return;
+    const users = loadUsers();
+    const adminCount = users.filter((user) => user.role === "admin").length;
+    const languageCount = catalog.length || 7923;
+    const stats = $("#admin-stats");
+    if (stats) {
+      stats.innerHTML = [
+        ["Usuarios", users.length.toLocaleString("es-ES")],
+        ["Admins", adminCount.toLocaleString("es-ES")],
+        ["Idiomas", languageCount.toLocaleString("es-ES")],
+        ["Tu último acceso", formatAdminDate(session.lastLogin)],
+      ].map(([label, value]) => `<div class="admin-stat"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("");
+    }
+    const list = $("#admin-users");
+    if (!list) return;
+    const ordered = users.slice().sort((a, b) => (a.role === b.role ? a.username.localeCompare(b.username) : a.role === "admin" ? -1 : 1));
+    list.innerHTML = ordered.map((user) => {
+      const canDelete = user.username !== session.username && !(user.role === "admin" && adminCount <= 1);
+      const badgeClass = user.role === "admin" ? "" : " user";
+      const meta = `Creado ${formatAdminDate(user.createdAt)} · Último acceso ${formatAdminDate(user.lastLogin)}`;
+      return `<div class="admin-user">
+        <div>
+          <strong>${escapeHtml(user.username)}<span class="role-badge${badgeClass}">${user.role === "admin" ? "ADMIN" : "USUARIO"}</span></strong>
+          <small>${escapeHtml(meta)}</small>
+        </div>
+        ${canDelete ? `<button class="admin-delete" type="button" data-user="${escapeHtml(user.username)}">Eliminar</button>` : ""}
+      </div>`;
+    }).join("");
+  }
+
+  function openAdmin() {
+    const session = currentSession();
+    if (!session || session.role !== "admin") return;
+    renderAdmin();
+    const modal = $("#admin-modal");
+    if (modal) modal.classList.remove("hidden");
+  }
+
+  function closeAdmin() {
+    const modal = $("#admin-modal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function setFormMessage(selector, message, isError = false) {
+    const box = $(selector);
+    if (!box) return;
+    box.textContent = message || "";
+    box.classList.toggle("hidden", !message);
+    box.classList.toggle("error", Boolean(isError));
+  }
+
+  async function handleCreateUser(event) {
+    event.preventDefault();
+    const username = $("#admin-new-user").value.trim().toLowerCase();
+    const password = $("#admin-new-pass").value;
+    const role = $("#admin-new-role").value === "admin" ? "admin" : "user";
+    setFormMessage("#admin-create-msg", "");
+    if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
+      setFormMessage("#admin-create-msg", "Usuario inválido: usa 3–24 caracteres (a-z, 0-9, . _ -).", true);
+      return;
+    }
+    if (password.length < 6) {
+      setFormMessage("#admin-create-msg", "La contraseña debe tener al menos 6 caracteres.", true);
+      return;
+    }
+    const users = loadUsers();
+    if (findUser(users, username)) {
+      setFormMessage("#admin-create-msg", "Ese usuario ya existe.", true);
+      return;
+    }
+    try {
+      const salt = randomSalt();
+      const hash = await derivePassword(password, salt);
+      users.push({
+        username,
+        role,
+        salt,
+        hash,
+        createdAt: new Date().toISOString(),
+        lastLogin: null,
+      });
+      saveUsers(users);
+      $("#admin-create-form").reset();
+      setFormMessage("#admin-create-msg", `Usuario “${username}” creado como ${role === "admin" ? "admin" : "usuario"}.`);
+      renderAdmin();
+    } catch (error) {
+      setFormMessage("#admin-create-msg", error.message || "No se pudo crear el usuario.", true);
+    }
+  }
+
+  async function handleChangePassword(event) {
+    event.preventDefault();
+    const session = currentSession();
+    if (!session) return;
+    const current = $("#admin-old-pass").value;
+    const next = $("#admin-new-pass2").value;
+    setFormMessage("#admin-pass-msg", "");
+    if (next.length < 6) {
+      setFormMessage("#admin-pass-msg", "La nueva contraseña debe tener al menos 6 caracteres.", true);
+      return;
+    }
+    try {
+      const users = loadUsers();
+      const user = findUser(users, session.username);
+      if (!user) return;
+      const oldHash = await derivePassword(current, user.salt);
+      if (oldHash !== user.hash) {
+        setFormMessage("#admin-pass-msg", "La contraseña actual no es correcta.", true);
+        return;
+      }
+      const salt = randomSalt();
+      user.salt = salt;
+      user.hash = await derivePassword(next, salt);
+      saveUsers(users);
+      $("#admin-pass-form").reset();
+      setFormMessage("#admin-pass-msg", "Contraseña actualizada en este navegador.");
+    } catch (error) {
+      setFormMessage("#admin-pass-msg", error.message || "No se pudo actualizar la contraseña.", true);
+    }
+  }
+
+  function initAuth() {
+    loadUsers();
+    applySessionUI(currentSession());
+    const form = $("#auth-form");
+    if (form) form.addEventListener("submit", handleAuthSubmit);
+    const switcher = $("#auth-switch");
+    if (switcher) switcher.addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+    const logout = $("#logout-btn");
+    if (logout) logout.addEventListener("click", () => {
+      setSession(null);
+      closeAdmin();
+      setAuthMode("login");
+      applySessionUI(null);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      const userInput = $("#auth-user");
+      if (userInput) userInput.focus();
+    });
+    const adminButton = $("#open-admin");
+    if (adminButton) adminButton.addEventListener("click", openAdmin);
+    const adminClose = $("#admin-close");
+    if (adminClose) adminClose.addEventListener("click", closeAdmin);
+    const adminModal = $("#admin-modal");
+    if (adminModal) adminModal.addEventListener("click", (event) => {
+      if (event.target === adminModal) closeAdmin();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeAdmin();
+    });
+    const createForm = $("#admin-create-form");
+    if (createForm) createForm.addEventListener("submit", handleCreateUser);
+    const passForm = $("#admin-pass-form");
+    if (passForm) passForm.addEventListener("submit", handleChangePassword);
+    const usersList = $("#admin-users");
+    if (usersList) usersList.addEventListener("click", (event) => {
+      const button = event.target.closest(".admin-delete");
+      if (!button) return;
+      const target = button.dataset.user;
+      const session = currentSession();
+      if (!session || session.role !== "admin" || target === session.username) return;
+      const users = loadUsers();
+      const user = findUser(users, target);
+      if (!user) return;
+      if (user.role === "admin" && users.filter((item) => item.role === "admin").length <= 1) return;
+      if (!window.confirm(`¿Eliminar al usuario “${target}”?`)) return;
+      saveUsers(users.filter((item) => item.username.toLowerCase() !== target.toLowerCase()));
+      renderAdmin();
+    });
+  }
 
   function fold(value) {
     return String(value || "")
@@ -158,6 +549,7 @@
   function ready() {
     init();
     initPwa();
+    initAuth();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);

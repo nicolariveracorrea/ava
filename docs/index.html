@@ -15,7 +15,37 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="site.css">
 </head>
-<body>
+<body class="auth-locked">
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="brand auth-brand">
+        <span class="brand-mark">A</span>
+        <span>
+          <strong>AVA</strong>
+          <small>World Language Studio</small>
+        </span>
+      </div>
+      <p class="eyebrow" id="auth-eyebrow">ACCESO PRIVADO</p>
+      <h2 id="auth-title">Inicia sesión</h2>
+      <p class="auth-lead" id="auth-lead">Entra con tu cuenta para explorar Ava. Si eres admin, tendrás acceso al panel de administración.</p>
+      <form id="auth-form" novalidate>
+        <label class="auth-field">Usuario
+          <input id="auth-user" name="username" autocomplete="username" placeholder="Tu usuario" required>
+        </label>
+        <label class="auth-field">Contraseña
+          <input id="auth-pass" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+        </label>
+        <label class="auth-field hidden" id="auth-confirm-row">Confirmar contraseña
+          <input id="auth-confirm" type="password" autocomplete="new-password" placeholder="Repite la contraseña">
+        </label>
+        <p class="auth-error hidden" id="auth-error"></p>
+        <button class="btn btn-primary auth-submit" id="auth-submit" type="submit">Entrar</button>
+      </form>
+      <button class="auth-switch" id="auth-switch" type="button">¿No tienes cuenta? Crear cuenta</button>
+      <p class="auth-foot">Admin inicial: <code>admin</code>. Los usuarios de esta demo se guardan solo en este navegador.</p>
+    </div>
+  </div>
+
   <header class="site">
     <div class="wrap nav">
       <a class="brand" href="#top">
@@ -30,6 +60,9 @@
         <a href="#pipeline">Cómo funciona</a>
         <a href="#galeria">Capturas</a>
         <button class="btn btn-primary" id="install-app" type="button" hidden>Instalar app</button>
+        <button class="btn btn-primary" id="open-admin" type="button" hidden>Dashboard</button>
+        <span class="user-chip" id="user-chip" hidden><span class="user-dot"></span><span id="user-name">—</span></span>
+        <button class="btn btn-ghost" id="logout-btn" type="button">Salir</button>
         <a class="btn btn-ghost" href="https://github.com/nicolariveracorrea/ava" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -144,6 +177,52 @@
     </section>
 
   </main>
+
+  <div class="admin-overlay hidden" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="admin-shell">
+      <header class="admin-head">
+        <div>
+          <p class="eyebrow">ADMIN · CONTROL</p>
+          <h2 id="admin-title">Panel de administración</h2>
+        </div>
+        <button class="admin-close" id="admin-close" aria-label="Cerrar panel">✕</button>
+      </header>
+      <div class="admin-stats" id="admin-stats"></div>
+      <div class="admin-grid">
+        <section class="admin-card">
+          <h3>Usuarios registrados</h3>
+          <div class="admin-users" id="admin-users"></div>
+        </section>
+        <div class="admin-side">
+          <section class="admin-card">
+            <h3>Crear usuario</h3>
+            <form id="admin-create-form" class="admin-form" novalidate>
+              <label>Usuario<input id="admin-new-user" autocomplete="off" placeholder="ej. maria" required minlength="3"></label>
+              <label>Contraseña<input id="admin-new-pass" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres" required minlength="6"></label>
+              <label>Rol
+                <select id="admin-new-role">
+                  <option value="user">Usuario</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+              <p class="admin-msg hidden" id="admin-create-msg"></p>
+              <button class="btn btn-primary" type="submit">Crear usuario</button>
+            </form>
+          </section>
+          <section class="admin-card">
+            <h3>Cambiar mi contraseña</h3>
+            <form id="admin-pass-form" class="admin-form" novalidate>
+              <label>Contraseña actual<input id="admin-old-pass" type="password" autocomplete="current-password" required></label>
+              <label>Nueva contraseña<input id="admin-new-pass2" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres" required minlength="6"></label>
+              <p class="admin-msg hidden" id="admin-pass-msg"></p>
+              <button class="btn btn-ghost" type="submit">Actualizar contraseña</button>
+            </form>
+          </section>
+        </div>
+      </div>
+      <p class="admin-note">Demo estática: la sesión y los usuarios viven en este navegador (localStorage). No uses contraseñas reales aquí.</p>
+    </div>
+  </div>
 
   <footer class="site">
     <div class="wrap footer-row">
