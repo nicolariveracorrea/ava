@@ -74,6 +74,7 @@ h1 {
   line-height: .98; letter-spacing: -.045em; margin: 0 0 20px;
 }
 h1 em { font-style: normal; color: var(--lime); }
+.hero-desc { font-size: clamp(32px, 4.2vw, 54px); line-height: 1.04; }
 .lead { color: #c6d3ca; font-size: clamp(16px, 1.5vw, 19px); max-width: 590px; margin: 0 0 26px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 12px; }
