@@ -187,13 +187,17 @@
   // ------------------------------------------------------------ API
 
   async function api(path, options = {}) {
-    const method = (options.method || "GET").toUpperCase();
     const headers = Object.assign({}, options.headers || {});
     if (options.body && typeof options.body === "string" && !headers["Content-Type"]) {
       headers["Content-Type"] = "application/json";
     }
-    if (method !== "GET") headers["X-Ava-Token"] = TOKEN;
-    const response = await fetch(path, { ...options, headers });
+    if (TOKEN) headers["X-Ava-Token"] = TOKEN;
+    const response = await fetch(path, {
+      ...options,
+      headers,
+      cache: "no-store",
+      credentials: "omit",
+    });
     const contentType = response.headers.get("content-type") || "";
     let data = null;
     if (contentType.includes("application/json")) data = await response.json().catch(() => null);
@@ -474,6 +478,41 @@
     } catch (error) {
       updateConnection(false);
       return null;
+    }
+  }
+
+  async function loadSecurityPanel() {
+    const list = $("#security-checks");
+    const box = $("#security-shield");
+    const text = $("#security-shield-text");
+    const warnings = $("#security-warnings");
+    if (!list || !text) return;
+    try {
+      const data = await api("/api/security");
+      const active = Boolean(data.ok);
+      list.replaceChildren();
+      box?.classList.toggle("ok", active);
+      text.textContent = active
+        ? `Escudo activo · ${data.shield || "protegido"}`
+        : `Escudo con avisos · ${data.shield || "revisar"}`;
+      (data.checks || []).forEach((check) => {
+        const row = document.createElement("div");
+        row.className = "setting-row";
+        const label = document.createElement("span");
+        label.textContent = check.label || check.id || "Comprobación";
+        if (check.detail) label.title = check.detail;
+        const value = document.createElement("strong");
+        value.textContent = check.ok ? "Activo" : "Revisar";
+        row.appendChild(label);
+        row.appendChild(value);
+        list.appendChild(row);
+      });
+      const notes = (data.warnings || []).filter(Boolean);
+      warnings.textContent = notes.length ? `Avisos: ${notes.join(" · ")}` : "";
+    } catch (error) {
+      list.replaceChildren();
+      text.textContent = "No pude leer el estado del escudo";
+      warnings.textContent = error.message || "";
     }
   }
 
@@ -2632,6 +2671,7 @@
     if (name === "settings") {
       ensureModelsLoaded();
       refreshStatus();
+      loadSecurityPanel();
     }
     if (name === "speaking") {
       loadChallenges();

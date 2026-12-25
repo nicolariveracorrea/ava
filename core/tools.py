@@ -18,10 +18,11 @@ from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import urljoin
 
 import requests
 
-from . import voice
+from . import security, voice
 
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -203,6 +204,7 @@ def _run_shell(args: dict, ctx: ToolContext) -> str:
             text=True,
             encoding="utf-8",
             errors="replace",
+            env=security.child_env(),
             start_new_session=True,
         )
     except Exception as exc:
@@ -268,6 +270,7 @@ def _run_python(args: dict, ctx: ToolContext) -> str:
             text=True,
             encoding="utf-8",
             errors="replace",
+            env=security.child_env(),
             start_new_session=True,
         )
         try:
@@ -405,7 +408,10 @@ def _find_files(args: dict, ctx: ToolContext) -> str:
             "--exclude-dir=venv", "-E", "--", content, str(base),
         ]
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30, errors="replace")
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=30, errors="replace",
+                env=security.child_env(),
+            )
         except Exception as exc:
             return f"ERROR buscando contenido: {type(exc).__name__}: {exc}"
         if proc.returncode == 1:
@@ -671,34 +677,87 @@ def _web_search(args: dict, ctx: ToolContext) -> str:
     return _truncate("\n".join(lines))
 
 
+def _public_request(
+    url: str,
+    *,
+    headers: dict,
+    timeout: int,
+    stream: bool = False,
+):
+    """GET solo a destinos públicos, validando cada salto de redirección."""
+    current = url
+    for _ in range(4):
+        ok, reason = security.validate_public_url(current)
+        if not ok:
+            raise ValueError(reason)
+        resp = requests.get(
+            current,
+            headers=headers,
+            timeout=timeout,
+            allow_redirects=False,
+            stream=stream,
+        )
+        if resp.status_code in (301, 302, 303, 307, 308):
+            location = resp.headers.get("Location")
+            resp.close()
+            if not location:
+                raise ValueError("redirección sin destino")
+            current = urljoin(current, location)
+            continue
+        return resp, current
+    raise ValueError("demasiadas redirecciones")
+
+
+def _read_limited(resp, limit: int) -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    for chunk in resp.iter_content(chunk_size=65536):
+        if not chunk:
+            continue
+        total += len(chunk)
+        if total > limit:
+            raise ValueError("respuesta demasiado grande")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def _fetch_url(args: dict, ctx: ToolContext) -> str:
     url = str(args.get("url", "")).strip()
     max_chars = _as_int(args.get("max_chars"), 15000, 500, 50000)
     if not re.match(r"^https?://", url, re.IGNORECASE):
         return "ERROR: la URL debe empezar con http:// o https://"
     try:
-        resp = requests.get(
+        resp, final_url = _public_request(
             url,
             headers={"User-Agent": USER_AGENT, "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"},
             timeout=25,
+            stream=True,
         )
+    except ValueError as exc:
+        return f"ERROR: URL no permitida: {security.redact(str(exc))}"
     except requests.RequestException as exc:
-        return f"ERROR descargando {url}: {type(exc).__name__}: {exc}"
-    if resp.status_code >= 400:
-        return f"ERROR: HTTP {resp.status_code} al pedir {url}"
-
-    content_type = resp.headers.get("content-type", "").lower()
+        return f"ERROR descargando {security.redact(url)}: {type(exc).__name__}: {security.redact(exc)}"
+    try:
+        if resp.status_code >= 400:
+            return f"ERROR: HTTP {resp.status_code} al pedir {security.redact(final_url)}"
+        content_type = resp.headers.get("content-type", "").lower()
+        try:
+            raw = _read_limited(resp, 2 * 1024 * 1024)
+        except ValueError:
+            return "ERROR: la respuesta supera el límite de 2 MB."
+    finally:
+        resp.close()
     if "html" in content_type or "xml" in content_type:
-        title, text = _html_to_text(resp.text)
+        title, text = _html_to_text(raw.decode("utf-8", "replace"))
         body = f"{title}\n\n{text}" if title else text
     elif any(k in content_type for k in ("text", "json", "javascript")):
-        body = resp.text
+        body = raw.decode("utf-8", "replace")
     else:
         return (
             f"ERROR: contenido no textual ({content_type or 'desconocido'}, "
-            f"{len(resp.content)} bytes). Usa download_file si quieres guardarlo."
+            f"{len(raw)} bytes). Usa download_file si quieres guardarlo."
         )
-    return _truncate(f"URL: {url}\n\n{body}", max_chars)
+    return _truncate(f"URL: {security.redact(final_url)}\n\n{body}", max_chars)
 
 
 def _download_file(args: dict, ctx: ToolContext) -> str:
@@ -714,26 +773,42 @@ def _download_file(args: dict, ctx: ToolContext) -> str:
             return "El usuario RECHAZÓ sobrescribir el archivo."
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = path.with_suffix(path.suffix + ".part")
+    max_bytes = 64 * 1024 * 1024
     try:
-        with requests.get(
+        resp, final_url = _public_request(
             url,
             headers={"User-Agent": USER_AGENT},
             timeout=60,
             stream=True,
-        ) as resp:
+        )
+        with resp:
             if resp.status_code >= 400:
-                return f"ERROR: HTTP {resp.status_code} al descargar {url}"
+                return f"ERROR: HTTP {resp.status_code} al descargar {security.redact(final_url)}"
+            declared = resp.headers.get("Content-Length")
+            if declared and declared.isdigit() and int(declared) > max_bytes:
+                return "ERROR: el archivo supera el límite de 64 MB."
+            total = 0
             with open(tmp_path, "wb") as handle:
                 for chunk in resp.iter_content(chunk_size=65536):
-                    if chunk:
-                        handle.write(chunk)
+                    if not chunk:
+                        continue
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise ValueError("el archivo supera el límite de 64 MB")
+                    handle.write(chunk)
         os.replace(tmp_path, path)
+    except ValueError as exc:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+        return f"ERROR: URL no permitida: {security.redact(str(exc))}"
     except Exception as exc:
         try:
             tmp_path.unlink(missing_ok=True)
         except Exception:
             pass
-        return f"ERROR descargando {url}: {type(exc).__name__}: {exc}"
+        return f"ERROR descargando {security.redact(url)}: {type(exc).__name__}: {security.redact(exc)}"
     size = path.stat().st_size if path.exists() else 0
     return f"OK: descargué {_human_size(size)} en {path}"
 
@@ -884,6 +959,7 @@ def _notify(args: dict, ctx: ToolContext) -> str:
             capture_output=True,
             text=True,
             timeout=10,
+            env=security.child_env(),
         )
     except Exception as exc:
         return f"ERROR: {type(exc).__name__}: {exc}"
@@ -901,6 +977,7 @@ def _clipboard_get(args: dict, ctx: ToolContext) -> str:
             capture_output=True,
             text=True,
             timeout=5,
+            env=security.child_env(),
         )
     except Exception as exc:
         return f"ERROR: {type(exc).__name__}: {exc}"
@@ -922,6 +999,7 @@ def _clipboard_set(args: dict, ctx: ToolContext) -> str:
             text=True,
             timeout=5,
             capture_output=True,
+            env=security.child_env(),
         )
     except Exception as exc:
         return f"ERROR: {type(exc).__name__}: {exc}"
@@ -948,6 +1026,7 @@ def _open_path(args: dict, ctx: ToolContext) -> str:
             ["xdg-open", resolved],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            env=security.child_env(),
             start_new_session=True,
         )
     except Exception as exc:

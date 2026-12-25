@@ -5,8 +5,9 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from . import languages
+from . import languages, security
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 ENV_PATH = PROJECT_DIR / ".env"
@@ -34,20 +35,42 @@ TUTOR_TOOLS = {
     "speak",
 }
 
+_ALLOWED_ENV_KEYS = {"NVIDIA_API_KEY", "NVIDIA_BASE_URL", "NO_COLOR"}
+_FILE_ENV: dict[str, str] = {}
+
+
+def _env_key_allowed(key: str) -> bool:
+    return key in _ALLOWED_ENV_KEYS or key.startswith("AVA_")
+
+
+def _env_text(name: str, default: str = "") -> str:
+    if name in os.environ:
+        return os.environ[name]
+    return _FILE_ENV.get(name, default)
+
 
 def load_env(path: Path = ENV_PATH) -> None:
-    """Carga .env sin dependencias externas. No pisa variables ya definidas."""
+    """Carga .env de forma segura. No pisa variables ya definidas."""
     if not path.exists():
         return
-    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    if path.is_symlink():
+        return
+    security.secure_private_file(path, 0o600)
+    try:
+        raw_text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return
+    for raw in raw_text.splitlines():
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
         key = key.strip()
         value = value.strip().strip('"').strip("'")
-        if key:
-            os.environ.setdefault(key, value)
+        if not key or not _env_key_allowed(key):
+            continue
+        _FILE_ENV.setdefault(key, value)
+        os.environ.setdefault(key, value)
 
 
 @dataclass
@@ -73,36 +96,60 @@ class Config:
 
 def _env_int(name: str, default: int) -> int:
     try:
-        return int(os.environ.get(name, str(default)))
+        return int(_env_text(name, str(default)))
     except ValueError:
         return default
 
 
-def load_config(model: str | None = None) -> Config:
-    load_env()
+def _validated_base_url(base_url: str) -> str:
+    parsed = urlsplit(base_url)
+    if (
+        parsed.scheme not in ("http", "https")
+        or not parsed.hostname
+        or parsed.username
+        or parsed.password
+    ):
+        raise SystemExit("❌ NVIDIA_BASE_URL no es una URL válida.")
+    if parsed.scheme == "http" and not security.is_loopback_host(parsed.hostname):
+        raise SystemExit(
+            "❌ NVIDIA_BASE_URL debe usar https:// (HTTP solo se permite en localhost)."
+        )
+    return base_url
 
-    api_key = os.environ.get("NVIDIA_API_KEY", "").strip()
+
+def load_config(model: str | None = None) -> Config:
+    try:
+        os.umask(0o077)
+    except OSError:
+        pass
+    load_env()
+    security.secure_private_dir(DATA_DIR, 0o700)
+
+    api_key = _env_text("NVIDIA_API_KEY").strip()
     if not api_key:
         raise SystemExit(
             "❌ Falta NVIDIA_API_KEY.\n"
             f"   Edita {ENV_PATH} y vuelve a intentarlo."
         )
+    security.register_secret(api_key)
+    _FILE_ENV["NVIDIA_API_KEY"] = api_key
+    os.environ.pop("NVIDIA_API_KEY", None)
 
-    base_url = os.environ.get("NVIDIA_BASE_URL", DEFAULT_BASE_URL).rstrip("/")
-    chosen = (model or os.environ.get("AVA_MODEL") or DEFAULT_MODEL).strip()
+    base_url = _validated_base_url(
+        _env_text("NVIDIA_BASE_URL", DEFAULT_BASE_URL).rstrip("/")
+    )
+    chosen = (model or _env_text("AVA_MODEL") or DEFAULT_MODEL).strip()
 
-    raw_fallbacks = os.environ.get("AVA_FALLBACKS", "").strip()
+    raw_fallbacks = _env_text("AVA_FALLBACKS").strip()
     if raw_fallbacks:
         fallbacks = [m.strip() for m in raw_fallbacks.split(",") if m.strip()]
     else:
         fallbacks = list(DEFAULT_FALLBACKS)
     fallbacks = [m for m in fallbacks if m != chosen]
 
-    level = os.environ.get("AVA_LEARNER_LEVEL", "B2").strip().upper()
+    level = _env_text("AVA_LEARNER_LEVEL", "B2").strip().upper()
     if level not in ("B2", "C1"):
         level = "B2"
-
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     return Config(
         api_key=api_key,
@@ -113,14 +160,14 @@ def load_config(model: str | None = None) -> Config:
         timeout=_env_int("AVA_TIMEOUT", 120),
         max_tokens=_env_int("AVA_MAX_TOKENS", 8192),
         learner_level=level,
-        learner_goal=os.environ.get(
+        learner_goal=_env_text(
             "AVA_LEARNER_GOAL",
             "Speak English confidently at work and in real conversations.",
         ),
-        learner_interests=os.environ.get(
+        learner_interests=_env_text(
             "AVA_LEARNER_INTERESTS",
             "technology, travel, films, career growth",
         ),
-        language=languages.resolve(os.environ.get("AVA_LEARNER_LANGUAGE", "eng"))
+        language=languages.resolve(_env_text("AVA_LEARNER_LANGUAGE", "eng"))
         or languages.default_language(),
     )

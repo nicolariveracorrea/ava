@@ -46,7 +46,8 @@ Abre <http://127.0.0.1:8777> en tu navegador. Opciones:
 ```bash
 ./web.sh --no-browser          # solo servidor, sin abrir pestaña
 ./web.sh --port=8788           # otro puerto
-./web.sh --host=0.0.0.0        # accesible desde la LAN (ver aviso)
+./web.sh --host=0.0.0.0        # bloqueado por el escudo hasta autorizar la LAN
+AVA_ALLOW_REMOTE=1 ./web.sh --host=0.0.0.0   # acceso LAN explícito
 ```
 
 La voz de Ava se genera con **Edge TTS** en el servidor y se reproduce en el
@@ -60,12 +61,15 @@ En Chrome puedes instalarla como **PWA** desde el menú del navegador
 En la misma red Wi-Fi:
 
 ```bash
-./web.sh --host=0.0.0.0
+AVA_ALLOW_REMOTE=1 ./web.sh --host=0.0.0.0
 ```
 
-Y abre `http://IP-DE-TU-PC:8777` en el teléfono. **Aviso:** el token de la app
-no es autenticación de usuarios. No expongas Ava a Internet tal cual; usa un
-proxy inverso con HTTPS y autenticación (Caddy, Nginx, Tailscale, etc.).
+Y abre `http://IP-DE-TU-PC:8777` en el teléfono. El servidor solo escucha en
+`127.0.0.1` por defecto y **rechaza** cualquier bind fuera de loopback si no
+defines `AVA_ALLOW_REMOTE=1`. **Aviso:** el token de la app no es autenticación
+de usuarios. No expongas Ava a Internet tal cual; usa un proxy inverso con
+HTTPS y autenticación (Caddy, Nginx, Tailscale, etc.). Si necesitas un dominio
+concreto para el proxy, añádelo a `AVA_ALLOWED_HOSTS` (lista separada por comas).
 
 ### Docker
 
@@ -116,11 +120,15 @@ Qué hace el contenedor:
   móvil), no con el del servidor. En Docker funciona sin micrófono en el
   contenedor. En el móvil necesita HTTPS para que el navegador permita el
   micrófono; si el navegador no soporta dictado, usa **Type instead**.
-- Solo publica el puerto en `127.0.0.1`. Para LAN:
+- Solo publica el puerto en `127.0.0.1`. El contenedor corre en modo read-only
+  (solo `./data` y `/tmp` son escribibles), sin capacidades Linux (`cap_drop: ALL`),
+  con `no-new-privileges` y como UID/GID 1000. Para LAN:
   ```bash
   AVA_BIND=0.0.0.0 docker compose up -d
   ```
   Y añade autenticación en un proxy inverso antes de exponerla a Internet.
+  El contenedor arranca con `AVA_ALLOW_REMOTE=1` porque escucha en `0.0.0.0`
+  dentro de su red aislada; el puerto del host sigue en `127.0.0.1` por defecto.
   Para un dominio público, apunta el DNS al servidor y pon Caddy/Nginx con
   HTTPS y autenticación delante de `127.0.0.1:8777`; no abras el puerto del
   contenedor directamente a Internet.
@@ -267,12 +275,50 @@ El perfil y el resultado del test se guardan en `data/app_settings.json`.
 
 ## 🔒 Seguridad y privacidad
 
+### Escudo activo
+
+- **Credenciales:** `NVIDIA_API_KEY` se redacta de logs, errores y respuestas
+  (`nvapi-…`, `Bearer …`, asignaciones `*.KEY=…`, tokens en query). Se elimina
+  del entorno del proceso tras cargarla y los subprocesos reciben un entorno
+  saneado sin variables de API keys/tokens/contraseñas.
+- **Token de la app:** aleatorio por arranque (`secrets.token_urlsafe`), exigido
+  en **todas** las rutas `/api/*` (incluidos GET), salvo `/api/health` y el
+  soporte público con su propia validación. Comparación en tiempo constante.
+- **Navegador:** CSP con nonce para el script inline del token, `X-Content-Type-Options`,
+  `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`,
+  COOP/CORP, `no-store` en la API y sin cachear el HTML en el service worker.
+- **Red:** validación de `Host` contra DNS rebinding, validación de `Origin`
+  (CSRF) en escrituras, CORS limitado al origen de soporte, y **bloqueo de bind
+  fuera de loopback** salvo `AVA_ALLOW_REMOTE=1`. `NVIDIA_BASE_URL` debe ser HTTPS
+  salvo loopback.
+- **Robo de datos:** `.env` en `chmod 600` (se ignoran enlaces simbólicos y
+  claves no permitidas: solo `NVIDIA_API_KEY`, `NVIDIA_BASE_URL`, `NO_COLOR` y
+  `AVA_*`), `data/` en `700`, `ava.db`/ajustes/subidas en `600`, directorio de
+  subidas en `700`, escritura atómica de ajustes y `umask 077`.
+- **Abuso:** rate limiting por IP en peticiones generales, rutas de IA, subidas,
+  modelos y soporte; límites de cuerpo/JSON (solo `application/json`, sin
+  `Transfer-Encoding`), rechazo de cuerpos grandes y errores de subida.
+- **SSRF:** `fetch_url`/descargas de herramientas solo permiten `http(s)` a
+  direcciones públicas (bloquea loopback, LAN, link-local, metadata y
+  credenciales en URL), revalidando cada redirección y limitando el tamaño.
+- **Landing GitHub Pages:** CSP por meta, sesión en `sessionStorage` (se limpia
+  la sesión antigua de `localStorage`), bloqueo temporal tras 5 intentos
+  fallidos, PBKDF2-SHA256 con sal por usuario y render escapado.
+- **Docker:** `read_only`, `/tmp` en tmpfs `noexec,nosuid`, `cap_drop: ALL`,
+  `no-new-privileges`, usuario no root y puerto publicado en `127.0.0.1` por defecto.
+- **Auditoría:** `GET /api/security` (requiere token) y tarjeta **Escudo de
+  seguridad** en Settings muestran las comprobaciones sin exponer secretos.
 - `.env` está en `chmod 600` y fuera de git.
 - La llave con la que se montó esto se compartió en un chat: **rótala** en
   <https://build.nvidia.com> y actualiza `.env`.
-- La app escucha en `127.0.0.1` con token aleatorio. No la expongas a Internet sin auth.
 - La grabación se hace en tu navegador y Ava no guarda el audio.
-- Ava no ejecuta shell ni modifica archivos.
+- Ava no ejecuta shell ni modifica archivos en modo tutor.
+
+Pruebas del escudo:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
 
 ---
 
@@ -301,6 +347,7 @@ ava/
 │   ├── tutor.py           # retos y evaluación CEFR
 │   ├── stt.py             # grabación + transcripción
 │   ├── memory.py          # SQLite: chat, cuaderno, sesiones, speaking
+│   ├── security.py        # escudo: redacción, permisos, Host/Origin, SSRF, rate limit, auditoría
 │   ├── llm.py             # NVIDIA NIM con fallbacks
 │   ├── tools.py           # herramientas filtradas a coaching
 │   ├── voice.py           # Edge TTS AvaNeural + espeak de respaldo
@@ -317,6 +364,7 @@ ava/
 ├── ava.sh
 ├── Dockerfile
 ├── docker-compose.yml
+├── tests/                 # pruebas unitarias del escudo de seguridad
 ├── data/
 ├── .env
 └── README.md

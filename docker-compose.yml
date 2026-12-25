@@ -4,11 +4,17 @@ services:
     image: ava-studio:latest
     container_name: ava-studio
     restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
     env_file:
       - .env
     ports:
       # Solo accesible desde este equipo por defecto.
-      # LAN: AVA_BIND=0.0.0.0 (protege con autenticación / proxy inverso).
+      # LAN: AVA_BIND=0.0.0.0 (el contenedor usa AVA_ALLOW_REMOTE=1; protege con autenticación / proxy inverso).
       - "${AVA_BIND:-127.0.0.1}:${AVA_PORT:-8777}:8777"
     volumes:
       # Tus datos viven en ./data y sobreviven a reinicios y rebuilds.

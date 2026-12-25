@@ -18,6 +18,7 @@ import secrets
 import signal
 import socket
 import sys
+import tempfile
 import threading
 import time
 import webbrowser
@@ -33,13 +34,14 @@ sys.path.insert(0, str(ROOT))
 
 import requests  # noqa: E402
 
-from core import __version__, curriculum, languages, lessons, placement, stt, tutor, voice  # noqa: E402
+from core import __version__, curriculum, languages, lessons, placement, security, stt, tutor, voice  # noqa: E402
 from core.agent import Agent  # noqa: E402
-from core.config import DATA_DIR, DB_PATH, load_config  # noqa: E402
+from core.config import DATA_DIR, DB_PATH, ENV_PATH, load_config  # noqa: E402
 from core.memory import Memory  # noqa: E402
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8777
+BIND_HOST = DEFAULT_HOST
 UPLOAD_DIR = DATA_DIR / "uploads"
 SETTINGS_PATH = DATA_DIR / "app_settings.json"
 MAX_JSON_BODY = 2 * 1024 * 1024
@@ -50,6 +52,7 @@ CONFIG.silent = True
 MEMORY = Memory(DB_PATH)
 AGENT = Agent(CONFIG, MEMORY, load_history=True)
 APP_TOKEN = secrets.token_urlsafe(24)
+security.register_secret(APP_TOKEN)
 START_TIME = time.time()
 RECORDER = stt.Recorder()
 EVAL_LOCK = threading.Lock()
@@ -57,10 +60,29 @@ atexit.register(RECORDER.cancel)
 
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 DATA_DIR.mkdir(parents=True, exist_ok=True)
+STARTUP_WARNINGS = security.harden_runtime(
+    data_dir=DATA_DIR,
+    env_path=ENV_PATH,
+    db_path=DB_PATH,
+    settings_path=SETTINGS_PATH,
+    upload_dir=UPLOAD_DIR,
+)
+
+
+def _redact_obj(value):
+    if isinstance(value, str):
+        return security.redact(value)
+    if isinstance(value, dict):
+        return {key: _redact_obj(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_redact_obj(item) for item in value]
+    return value
 
 
 def _load_settings() -> dict:
     try:
+        if SETTINGS_PATH.is_symlink():
+            return {}
         data = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
     except Exception:
@@ -68,10 +90,27 @@ def _load_settings() -> dict:
 
 
 def _save_settings(data: dict) -> None:
+    temp_path = None
     try:
-        SETTINGS_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        payload = json.dumps(data, ensure_ascii=False, indent=2)
+        fd, name = tempfile.mkstemp(prefix=".settings_", suffix=".json", dir=str(DATA_DIR))
+        temp_path = Path(name)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(temp_path, 0o600)
+        os.replace(temp_path, SETTINGS_PATH)
+        temp_path = None
+        security.secure_private_file(SETTINGS_PATH, 0o600)
     except Exception:
         pass
+    finally:
+        if temp_path is not None:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 SETTINGS = _load_settings()
@@ -187,35 +226,17 @@ def _request_language(data: dict) -> dict:
 
 # ---------------------------------------------------------------- support (NVIDIA NIM)
 
-SUPPORT_ORIGINS = {"https://nicolariveracorrea.github.io"}
-SUPPORT_LOCAL_ORIGIN = re.compile(r"^http://(127\.0\.0\.1|localhost)(:\d+)?$")
 SUPPORT_RATE_LIMIT = 12
 SUPPORT_RATE_WINDOW = 60.0
-_SUPPORT_RATE_LOCK = threading.Lock()
-_SUPPORT_RATE: dict[str, list[float]] = {}
 
 
 def _support_origin_allowed(origin: str) -> bool:
-    origin = (origin or "").strip()
-    if not origin:
-        return False
-    return origin in SUPPORT_ORIGINS or bool(SUPPORT_LOCAL_ORIGIN.match(origin))
+    return security.support_origin_allowed(origin)
 
 
 def _support_rate_ok(ip: str) -> bool:
-    now = time.monotonic()
-    with _SUPPORT_RATE_LOCK:
-        hits = [stamp for stamp in _SUPPORT_RATE.get(ip, []) if now - stamp < SUPPORT_RATE_WINDOW]
-        if len(hits) >= SUPPORT_RATE_LIMIT:
-            _SUPPORT_RATE[ip] = hits
-            return False
-        hits.append(now)
-        _SUPPORT_RATE[ip] = hits
-        if len(_SUPPORT_RATE) > 500:
-            for key in list(_SUPPORT_RATE)[:100]:
-                if key != ip:
-                    _SUPPORT_RATE.pop(key, None)
-        return True
+    ok, _retry = security.rate_limit(f"support:{ip}", SUPPORT_RATE_LIMIT, SUPPORT_RATE_WINDOW)
+    return ok
 
 
 def _clean_support_history(raw) -> list[dict]:
@@ -392,15 +413,82 @@ def _status() -> dict:
     }
 
 
+def _security_payload() -> dict:
+    report = security.audit(
+        project_dir=ROOT,
+        data_dir=DATA_DIR,
+        db_path=DB_PATH,
+        env_path=ENV_PATH,
+        bind_host=BIND_HOST,
+        base_url=CONFIG.base_url,
+        token_required=True,
+        host_guard=True,
+        origin_guard=True,
+        csp_enabled=True,
+        rate_limits=True,
+        ssrf_guard=True,
+    )
+    report["warnings"] = list(STARTUP_WARNINGS) + list(report.get("warnings") or [])
+    return {"ok": True, **report}
+
+
 class AvaHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.0"
     server_version = "AvaEnglishCoach/2.0"
+    sys_version = ""
 
     # ---------------------------------------------------------------- utils
 
     def log_message(self, fmt: str, *args) -> None:
         if args and str(args[1] if len(args) > 1 else "").startswith("5"):
-            sys.stderr.write("[ava] " + (fmt % args) + "\n")
+            sys.stderr.write("[ava] " + security.redact(fmt % args) + "\n")
+
+    def parse_request(self):
+        self._csp_nonce = None
+        self._include_csp = False
+        self._cross_origin = False
+        return super().parse_request()
+
+    def end_headers(self) -> None:
+        for name, value in security.response_headers(
+            nonce=getattr(self, "_csp_nonce", None),
+            include_csp=getattr(self, "_include_csp", False),
+            cross_origin=getattr(self, "_cross_origin", False),
+        ):
+            self.send_header(name, value)
+        super().end_headers()
+
+    def _client_ip(self) -> str:
+        if self.client_address:
+            return str(self.client_address[0])
+        return "unknown"
+
+    def _rate_ok(self, name: str, limit: int, window: float) -> bool:
+        ok, retry = security.rate_limit(f"{name}:{self._client_ip()}", limit, window)
+        if not ok:
+            self._error(
+                429,
+                "Demasiadas peticiones. Espera un momento e intenta de nuevo.",
+                retry_after=retry,
+            )
+            return False
+        return True
+
+    def _guard_request(
+        self, rate_key: str = "req", limit: int = 240, window: float = 60.0,
+        *, skip_origin: bool = False,
+    ) -> bool:
+        if not security.host_allowed(self.headers.get("Host", ""), BIND_HOST):
+            self._error(403, "Host no permitido.")
+            return False
+        if not self._rate_ok(rate_key, limit, window):
+            return False
+        if not skip_origin and not security.same_origin(
+            self.headers.get("Origin", ""), self.headers.get("Host", "")
+        ):
+            self._error(403, "Origen no permitido.")
+            return False
+        return True
 
     def _cors_headers(self, origin: str) -> None:
         if not origin:
@@ -416,22 +504,34 @@ class AvaHandler(BaseHTTPRequestHandler):
         origin = (self.headers.get("Origin") or "").strip()
         return origin if _support_origin_allowed(origin) else ""
 
-    def _send_json(self, status: int, obj, cors: bool = False) -> None:
-        body = _json_bytes(obj)
+    def _send_json(self, status: int, obj, cors: bool = False, retry_after: int | None = None) -> None:
+        body = _json_bytes(_redact_obj(obj))
+        self._include_csp = True
+        self._csp_nonce = None
+        self._cross_origin = bool(cors)
         self.send_response(status)
         if cors:
             self._cors_headers(self._request_origin())
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if retry_after:
+            self.send_header("Retry-After", str(retry_after))
         self.end_headers()
         self.wfile.write(body)
 
-    def _error(self, status: int, message: str, cors: bool = False) -> None:
-        self._send_json(status, {"ok": False, "error": message}, cors=cors)
+    def _error(self, status: int, message: str, cors: bool = False,
+               retry_after: int | None = None) -> None:
+        self._send_json(
+            status,
+            {"ok": False, "error": security.redact(str(message))},
+            cors=cors,
+            retry_after=retry_after,
+        )
 
     def _send_bytes(self, status: int, body: bytes, content_type: str,
                     cache: str = "no-store") -> None:
+        self._include_csp = False
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -440,6 +540,8 @@ class AvaHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _read_body(self, limit: int = MAX_JSON_BODY) -> bytes:
+        if self.headers.get("Transfer-Encoding"):
+            raise ValueError("Transfer-Encoding no permitido.")
         raw_length = self.headers.get("Content-Length")
         if raw_length is None:
             raise ValueError("Falta Content-Length.")
@@ -452,6 +554,9 @@ class AvaHandler(BaseHTTPRequestHandler):
         return self.rfile.read(length)
 
     def _read_json(self) -> dict:
+        content_type = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+        if content_type != "application/json":
+            raise ValueError("Content-Type debe ser application/json.")
         raw = self._read_body()
         try:
             data = json.loads(raw.decode("utf-8"))
@@ -502,7 +607,15 @@ class AvaHandler(BaseHTTPRequestHandler):
         except OSError:
             self._error(500, "Falta la interfaz (app/static/index.html).")
             return
-        html = html.replace("__AVA_TOKEN__", APP_TOKEN).replace("__AVA_VERSION__", __version__)
+        nonce = security.new_nonce()
+        self._csp_nonce = nonce
+        self._include_csp = True
+        self._cross_origin = False
+        html = (
+            html.replace("__AVA_TOKEN__", APP_TOKEN)
+            .replace("__AVA_VERSION__", __version__)
+            .replace("__AVA_CSP_NONCE__", nonce)
+        )
         body = html.encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -516,6 +629,8 @@ class AvaHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
+        if not self._guard_request("get", 240, 60.0):
+            return
 
         if path in ("/", "/index.html"):
             self._serve_index()
@@ -541,10 +656,18 @@ class AvaHandler(BaseHTTPRequestHandler):
             self._error(404, "No encontrado.")
             return
 
+        if not self._require_token():
+            return
+
+        if path == "/api/security":
+            self._send_json(200, _security_payload())
+            return
         if path == "/api/status":
             self._send_json(200, _status())
             return
         if path == "/api/learn":
+            if not self._rate_ok("learn", 30, 60.0):
+                return
             try:
                 payload = _learn_payload()
             except Exception as exc:
@@ -573,6 +696,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             )
             return
         if path == "/api/lesson":
+            if not self._rate_ok("lesson", 40, 60.0):
+                return
             lesson_id = parse_qs(parsed.query).get("lesson_id", [""])[0].strip()
             if not lesson_id:
                 self._error(400, "Falta lesson_id.")
@@ -590,6 +715,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "lesson": lesson})
             return
         if path == "/api/placement":
+            if not self._rate_ok("placement", 20, 60.0):
+                return
             lang = _current_language()
             try:
                 questions = curriculum.public_placement(AGENT.client, MEMORY, lang)
@@ -599,6 +726,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "questions": questions, "language": lang})
             return
         if path == "/api/speaking/challenges":
+            if not self._rate_ok("challenges", 20, 60.0):
+                return
             lang = _current_language()
             try:
                 payload = curriculum.get_challenges_payload(AGENT.client, MEMORY, lang)
@@ -651,6 +780,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "tasks": MEMORY.task_list(include_done=True)})
             return
         if path == "/api/models":
+            if not self._rate_ok("models", 15, 60.0):
+                return
             try:
                 resp = requests.get(
                     f"{CONFIG.base_url}/models",
@@ -676,8 +807,12 @@ class AvaHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self) -> None:
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
+        if not self._guard_request("options", 120, 60.0, skip_origin=True):
+            return
         origin = self._request_origin()
         if path == "/api/support" and origin:
+            self._include_csp = True
+            self._cross_origin = True
             self.send_response(204)
             self._cors_headers(origin)
             self.send_header("Content-Length", "0")
@@ -697,7 +832,7 @@ class AvaHandler(BaseHTTPRequestHandler):
             message = str(data.get("message", "")).strip()
             history = _clean_support_history(data.get("history"))
         except ValueError as exc:
-            self._error(400, str(exc), cors=True)
+            self._error(400, security.redact(str(exc)), cors=True)
             return
         if len(message) < 2:
             self._error(400, "Escribe tu duda (mínimo 2 caracteres).", cors=True)
@@ -724,7 +859,7 @@ class AvaHandler(BaseHTTPRequestHandler):
                 cors=True,
             )
             return
-        answer = str((response or {}).get("content") or "").strip()
+        answer = security.redact(str((response or {}).get("content") or "").strip())
         if not answer:
             self._error(
                 502,
@@ -747,13 +882,19 @@ class AvaHandler(BaseHTTPRequestHandler):
         path = unquote(parsed.path)
 
         if path == "/api/support":
+            if not self._guard_request("support", 120, 60.0, skip_origin=True):
+                return
             self._handle_support()
             return
 
+        if not self._guard_request("post", 180, 60.0):
+            return
         if not self._require_token():
             return
 
         if path == "/api/chat":
+            if not self._rate_ok("chat", 20, 60.0):
+                return
             self._handle_chat()
             return
         if path == "/api/approve":
@@ -869,6 +1010,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True})
             return
         if path == "/api/speaking/evaluate":
+            if not self._rate_ok("ai-action", 60, 60.0):
+                return
             try:
                 data = self._read_json()
                 challenge_id = str(data.get("challenge_id", "")).strip()
@@ -925,6 +1068,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             )
             return
         if path == "/api/placement/submit":
+            if not self._rate_ok("ai-action", 60, 60.0):
+                return
             try:
                 data = self._read_json()
                 answers = data.get("answers", [])
@@ -956,6 +1101,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True})
             return
         if path == "/api/learn/complete":
+            if not self._rate_ok("ai-action", 60, 60.0):
+                return
             try:
                 data = self._read_json()
                 lesson_id = str(data.get("lesson_id", "")).strip()
@@ -1012,6 +1159,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "model": model})
             return
         if path == "/api/speak":
+            if not self._rate_ok("ai-action", 60, 60.0):
+                return
             try:
                 data = self._read_json()
                 text = str(data.get("text", "")).strip()
@@ -1025,6 +1174,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             self._send_json(200 if ok else 503, {"ok": ok})
             return
         if path == "/api/tts":
+            if not self._rate_ok("ai-action", 60, 60.0):
+                return
             try:
                 data = self._read_json()
                 text = str(data.get("text", "")).strip()
@@ -1053,6 +1204,8 @@ class AvaHandler(BaseHTTPRequestHandler):
             self._send_bytes(200, body, "audio/mpeg", cache="private, max-age=3600")
             return
         if path == "/api/upload":
+            if not self._rate_ok("upload", 20, 60.0):
+                return
             self._handle_upload(parsed)
             return
 
@@ -1093,6 +1246,9 @@ class AvaHandler(BaseHTTPRequestHandler):
 
         threading.Thread(target=worker, daemon=True, name="ava-chat").start()
 
+        self._include_csp = True
+        self._csp_nonce = None
+        self._cross_origin = False
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-cache, no-transform")
@@ -1111,7 +1267,7 @@ class AvaHandler(BaseHTTPRequestHandler):
                     continue
                 if item is None:
                     break
-                payload = json.dumps(item, ensure_ascii=False)
+                payload = json.dumps(_redact_obj(item), ensure_ascii=False)
                 self.wfile.write(f"data: {payload}\n\n".encode("utf-8"))
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError, OSError):
@@ -1124,12 +1280,13 @@ class AvaHandler(BaseHTTPRequestHandler):
         try:
             body = self._read_body(limit=MAX_UPLOAD)
         except ValueError as exc:
-            self._error(413, str(exc))
+            self._error(413, security.redact(str(exc)))
             return
         if not body:
             self._error(400, "El archivo está vacío.")
             return
-        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        if not security.secure_private_dir(UPLOAD_DIR, 0o700):
+            UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         dest = UPLOAD_DIR / f"{stamp}_{safe}"
         counter = 1
@@ -1138,8 +1295,9 @@ class AvaHandler(BaseHTTPRequestHandler):
             counter += 1
         try:
             dest.write_bytes(body)
+            security.secure_private_file(dest, 0o600)
         except OSError as exc:
-            self._error(500, f"No pude guardar el archivo: {exc}")
+            self._error(500, f"No pude guardar el archivo: {security.redact(exc)}")
             return
         self._send_json(
             200,
@@ -1151,6 +1309,8 @@ class AvaHandler(BaseHTTPRequestHandler):
     def do_PATCH(self) -> None:
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
+        if not self._guard_request("write", 120, 60.0):
+            return
         if not self._require_token():
             return
         if path == "/api/tasks":
@@ -1171,6 +1331,8 @@ class AvaHandler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
+        if not self._guard_request("write", 120, 60.0):
+            return
         if not self._require_token():
             return
         if path == "/api/memory":
@@ -1192,6 +1354,13 @@ class AvaHandler(BaseHTTPRequestHandler):
 
 
 def create_server(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> ThreadingHTTPServer:
+    global BIND_HOST
+    if not security.is_loopback_host(host) and not security.remote_access_allowed():
+        raise SystemExit(
+            "🛡️  Por seguridad Ava solo escucha en 127.0.0.1/localhost.\n"
+            "   Si de verdad quieres exponerla en LAN, arranca con AVA_ALLOW_REMOTE=1."
+        )
+    BIND_HOST = host
     httpd = ThreadingHTTPServer((host, port), AvaHandler)
     httpd.daemon_threads = True
     httpd.allow_reuse_address = True
@@ -1212,9 +1381,12 @@ def main() -> int:
         print("   ¿Ya hay una instancia de Ava ejecutándose?")
         return 1
 
-    url = f"http://{args.host}:{args.port}"
+    url_host = "127.0.0.1" if args.host in ("0.0.0.0", "::", "") else args.host
+    url = f"http://{url_host}:{args.port}"
     print(f"🎓 Ava English Coach: {url}")
-    print("   Ctrl+C para detener.")
+    print("🛡️  Escudo de seguridad activo · Ctrl+C para detener.")
+    for warning in STARTUP_WARNINGS:
+        print(f"⚠️  {warning}")
 
     def _stop(_signum, _frame):
         raise KeyboardInterrupt

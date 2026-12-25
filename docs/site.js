@@ -6,9 +6,17 @@
   const AUTH_USERS_KEY = "ava.pages.users.v1";
   const AUTH_SESSION_KEY = "ava.pages.session.v1";
   const PBKDF2_ITERATIONS = 120000;
+  const LOGIN_MAX_FAILS = 5;
+  const LOGIN_LOCK_MS = 30000;
+  const loginAttempts = new Map();
   const DEFAULT_ADMIN = {
     username: "admin",
     role: "admin",
+    salt: "Q8709ks7c7s5wK9f5oY29Q==",
+    hash: "s39gr/8iIu5Es77f2D/pGnX7TQYnuoUPt2BCMQdvnx4=",
+  };
+  // Hash del admin de demostración antiguo: se migra al nuevo en navegadores existentes.
+  const LEGACY_ADMIN = {
     salt: "3OW9E/rN03aOP2lk5Y8vNQ==",
     hash: "mBCNlM2vvH5BPZ9jwQnK70hgGDuS470ILMK4/qhy8oc=",
   };
@@ -60,7 +68,23 @@
     try {
       const raw = localStorage.getItem(AUTH_USERS_KEY);
       const parsed = raw ? JSON.parse(raw) : null;
-      if (Array.isArray(parsed) && parsed.length) return parsed;
+      if (Array.isArray(parsed) && parsed.length) {
+        let migrated = false;
+        const users = parsed.map((user) => {
+          if (
+            user &&
+            String(user.username).toLowerCase() === "admin" &&
+            user.salt === LEGACY_ADMIN.salt &&
+            user.hash === LEGACY_ADMIN.hash
+          ) {
+            migrated = true;
+            return { ...user, salt: DEFAULT_ADMIN.salt, hash: DEFAULT_ADMIN.hash };
+          }
+          return user;
+        });
+        if (migrated) saveUsers(users);
+        return users;
+      }
     } catch (error) {
       /* storage corrupto: se regenera */
     }
@@ -84,7 +108,9 @@
 
   function currentSession() {
     try {
-      const raw = localStorage.getItem(AUTH_SESSION_KEY);
+      // Migración: las sesiones antiguas en localStorage ya no se aceptan.
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
       if (!raw) return null;
       const session = JSON.parse(raw);
       if (!session || !session.username) return null;
@@ -96,8 +122,9 @@
 
   function setSession(user) {
     try {
-      if (user) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ username: user.username }));
-      else localStorage.removeItem(AUTH_SESSION_KEY);
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      if (user) sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ username: user.username }));
+      else sessionStorage.removeItem(AUTH_SESSION_KEY);
     } catch (error) {
       /* noop */
     }
@@ -149,6 +176,31 @@
     box.classList.toggle("hidden", !message);
   }
 
+  function loginLockRemaining(username) {
+    const entry = loginAttempts.get(username);
+    if (!entry || !entry.lockedUntil) return 0;
+    const remaining = Math.ceil((entry.lockedUntil - Date.now()) / 1000);
+    if (remaining <= 0) {
+      loginAttempts.delete(username);
+      return 0;
+    }
+    return remaining;
+  }
+
+  function recordLoginFailure(username) {
+    const entry = loginAttempts.get(username) || { fails: 0, lockedUntil: 0 };
+    entry.fails += 1;
+    if (entry.fails >= LOGIN_MAX_FAILS) {
+      entry.lockedUntil = Date.now() + LOGIN_LOCK_MS;
+      entry.fails = 0;
+    }
+    loginAttempts.set(username, entry);
+  }
+
+  function clearLoginFailures(username) {
+    loginAttempts.delete(username);
+  }
+
   async function handleAuthSubmit(event) {
     event.preventDefault();
     const username = $("#auth-user").value.trim().toLowerCase();
@@ -165,8 +217,8 @@
         showAuthError("El usuario debe tener 3–24 caracteres (minúsculas, números, . _ -).");
         return;
       }
-      if (password.length < 6) {
-        showAuthError("La contraseña debe tener al menos 6 caracteres.");
+      if (password.length < 8) {
+        showAuthError("La contraseña debe tener al menos 8 caracteres.");
         return;
       }
       if (password !== confirm) {
@@ -198,17 +250,25 @@
       }
       return;
     }
+    const lockRemaining = loginLockRemaining(username);
+    if (lockRemaining > 0) {
+      showAuthError(`Demasiados intentos fallidos. Espera ${lockRemaining}s antes de reintentar.`);
+      return;
+    }
     const user = findUser(users, username);
     if (!user) {
+      recordLoginFailure(username);
       showAuthError("Usuario o contraseña incorrectos.");
       return;
     }
     try {
       const hash = await derivePassword(password, user.salt);
       if (hash !== user.hash) {
+        recordLoginFailure(username);
         showAuthError("Usuario o contraseña incorrectos.");
         return;
       }
+      clearLoginFailures(username);
       user.lastLogin = new Date().toISOString();
       saveUsers(users);
       setSession(user);

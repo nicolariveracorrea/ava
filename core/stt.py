@@ -14,6 +14,8 @@ import time
 import wave
 from pathlib import Path
 
+from . import security
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 VENDOR = PROJECT_DIR / "vendor"
 if str(VENDOR) not in sys.path:
@@ -125,6 +127,7 @@ class Recorder:
                     cmd,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.PIPE,
+                    env=security.child_env(),
                     start_new_session=True,
                 )
             except Exception as exc:

@@ -536,6 +536,17 @@
               </div>
             </section>
 
+            <section class="settings-card" id="security-card">
+              <div class="settings-icon"><svg class="icon"><use href="#i-lock"></use></svg></div>
+              <div class="settings-body">
+                <h3>Escudo de seguridad</h3>
+                <p>Protección de credenciales, red y datos: token en toda la API, cabeceras CSP, límites de peticiones, permisos privados y bloqueo de accesos externos no autorizados.</p>
+                <div class="info-strip" id="security-shield"><span class="pulse-dot"></span> <span id="security-shield-text">Comprobando escudo…</span></div>
+                <div id="security-checks"></div>
+                <p class="hint" id="security-warnings"></p>
+              </div>
+            </section>
+
             <section class="settings-card danger-card">
               <div class="settings-icon"><svg class="icon"><use href="#i-trash"></use></svg></div>
               <div class="settings-body">
@@ -660,10 +671,10 @@
 
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
-  <script>
+  <script nonce="__AVA_CSP_NONCE__">
     window.AVA_TOKEN = "__AVA_TOKEN__";
     window.AVA_VERSION = "__AVA_VERSION__";
   </script>
-  <script src="/static/app.js?v=18"></script>
+  <script src="/static/app.js?v=19"></script>
 </body>
 </html>

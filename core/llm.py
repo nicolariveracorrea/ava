@@ -9,7 +9,7 @@ from typing import Any
 
 import requests
 
-from . import ui
+from . import security, ui
 from .config import Config
 
 
@@ -73,7 +73,7 @@ class NvidiaClient:
         detail = "\n  ".join(errors[-5:]) if errors else "error desconocido"
         raise LLMError(
             "No pude contactar con el cerebro de Ava (NVIDIA NIM).\n"
-            f"  {detail}\n"
+            f"  {security.redact(detail)}\n"
             "Revisa tu conexión, la llave y el nombre del modelo."
         )
 
@@ -101,10 +101,10 @@ class NvidiaClient:
             raise _Retryable(f"red: {type(exc).__name__}") from exc
 
         if resp.status_code in (429, 500, 502, 503, 504):
-            body = resp.text[:300].replace("\n", " ")
+            body = security.redact(resp.text[:300].replace("\n", " "))
             raise _Retryable(f"HTTP {resp.status_code}: {body}")
         if resp.status_code >= 400:
-            body = resp.text[:400].replace("\n", " ")
+            body = security.redact(resp.text[:400].replace("\n", " "))
             raise _Fatal(f"HTTP {resp.status_code}: {body}")
 
         try:

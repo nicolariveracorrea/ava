@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://127.0.0.1:8777 http://localhost:8777; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
+  <meta name="referrer" content="no-referrer">
   <title>Ava — World Language Studio</title>
   <meta name="description" content="Ava: estudio local con IA para aprender cualquiera de los 7.923 idiomas del catálogo ISO 639-3, con práctica 100 % en el idioma que elijas.">
   <meta name="theme-color" content="#07090a">
@@ -257,7 +259,7 @@
           </section>
         </div>
       </div>
-      <p class="admin-note">Demo estática: la sesión y los usuarios viven en este navegador (localStorage). No uses contraseñas reales aquí.</p>
+      <p class="admin-note">Demo estática: los usuarios viven en este navegador (localStorage) y la sesión solo en esta pestaña (sessionStorage). No uses contraseñas reales aquí.</p>
     </div>
   </div>
 

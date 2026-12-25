@@ -12,7 +12,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import languages, ui
+from . import languages, security, ui
 
 ROOT = Path(__file__).resolve().parent.parent
 VENDOR = ROOT / "vendor"
@@ -141,6 +141,7 @@ def _play(path: Path) -> bool:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 timeout=180,
+                env=security.child_env(),
                 check=False,
             )
             return True
@@ -156,12 +157,14 @@ def _play(path: Path) -> bool:
                 [ffmpeg, "-y", "-loglevel", "quiet", "-i", str(path), str(wav)],
                 check=False,
                 timeout=30,
+                env=security.child_env(),
             )
             subprocess.run(
                 [player, str(wav)],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 timeout=180,
+                env=security.child_env(),
                 check=False,
             )
             return True
@@ -226,6 +229,7 @@ def _speak_espeak(text: str, language: dict | None = None) -> None:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             timeout=90,
+            env=security.child_env(),
             check=False,
         )
     except Exception:

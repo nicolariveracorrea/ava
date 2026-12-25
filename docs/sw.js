@@ -1,5 +1,5 @@
 /* Ava — landing PWA service worker */
-const CACHE = "ava-pages-v3";
+const CACHE = "ava-pages-v5";
 const ASSETS = [
   "./",
   "index.html",

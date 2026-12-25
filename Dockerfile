@@ -7,8 +7,10 @@ LABEL org.opencontainers.image.title="Ava — Real-English Studio" \
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PYTHONSAFEPATH=1 \
     PIP_NO_CACHE_DIR=1 \
-    HOME=/home/ava
+    HOME=/home/ava \
+    AVA_ALLOW_REMOTE=1
 
 WORKDIR /app
 

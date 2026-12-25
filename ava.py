@@ -13,9 +13,9 @@ from __future__ import annotations
 import argparse
 import sys
 
-from core import __version__, ui, voice
+from core import __version__, security, ui, voice
 from core.agent import Agent
-from core.config import DB_PATH, load_config
+from core.config import DATA_DIR, DB_PATH, ENV_PATH, load_config
 from core.llm import LLMError
 from core.memory import Memory
 
@@ -70,7 +70,7 @@ def list_models(config) -> None:
         resp.raise_for_status()
         models = sorted(item["id"] for item in resp.json().get("data", []))
     except Exception as exc:
-        ui.error(f"No pude listar modelos: {type(exc).__name__}: {exc}")
+        ui.error(security.redact(f"No pude listar modelos: {type(exc).__name__}: {exc}"))
         return
     ui.info(f"{len(models)} modelos disponibles:")
     for model in models:
@@ -193,12 +193,12 @@ def repl(agent: Agent, config, memory: Memory) -> int:
             ui.assistant(answer)
             speak_answer(answer, config)
         except LLMError as exc:
-            ui.error(str(exc))
+            ui.error(security.redact(str(exc)))
         except KeyboardInterrupt:
             print()
             ui.warn("Interrumpido. Puedes seguir escribiendo.")
         except Exception as exc:
-            ui.error(f"Error inesperado: {type(exc).__name__}: {exc}")
+            ui.error(security.redact(f"Error inesperado: {type(exc).__name__}: {exc}"))
 
     print()
     print(ui.dim("See you next session. Keep speaking!"))
@@ -214,6 +214,13 @@ def main() -> int:
     except SystemExit as exc:
         print(exc)
         return 1
+    for warning in security.harden_runtime(
+        data_dir=DATA_DIR,
+        env_path=ENV_PATH,
+        db_path=DB_PATH,
+        settings_path=DATA_DIR / "app_settings.json",
+    ):
+        ui.warn(security.redact(warning))
 
     config.voice = bool(args.voz)
     config.verbose = bool(args.verbose)
