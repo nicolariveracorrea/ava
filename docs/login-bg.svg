@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Arquitectura futurista">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafd"/>
+      <stop offset=".42" stop-color="#e2e9f4"/>
+      <stop offset=".72" stop-color="#b8c5d9"/>
+      <stop offset="1" stop-color="#8091aa"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f9eb4"/>
+      <stop offset=".38" stop-color="#50617b"/>
+      <stop offset="1" stop-color="#152033"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".32" r=".56">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".96"/>
+      <stop offset=".52" stop-color="#ffffff" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2b42" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#111b2d" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#070e1b" stop-opacity=".86"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".46" r=".78">
+      <stop offset=".42" stop-color="#0b1422" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0b1422" stop-opacity=".46"/>
+    </radialGradient>
+    <clipPath id="roofClip">
+      <path d="M0 300 C 280 190 590 290 800 590 C 1010 290 1320 190 1600 300 L1600 1000 L0 1000 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <ellipse cx="800" cy="330" rx="720" ry="380" fill="url(#sun)"/>
+  <path d="M0 300 C 280 190 590 290 800 590 C 1010 290 1320 190 1600 300 L1600 1000 L0 1000 Z" fill="url(#roof)"/>
+  <g clip-path="url(#roofClip)">
+    <ellipse cx="800" cy="1290" rx="260" ry="164" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="306" ry="193" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="352" ry="222" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="398" ry="251" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="444" ry="280" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="490" ry="309" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="536" ry="338" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="582" ry="367" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="628" ry="396" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="674" ry="425" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="720" ry="454" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="766" ry="483" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="812" ry="512" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="858" ry="541" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="904" ry="570" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="950" ry="598" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="996" ry="627" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="1042" ry="656" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="1088" ry="685" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="1134" ry="714" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="1180" ry="743" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="1226" ry="772" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="1272" ry="801" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="1318" ry="830" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="1364" ry="859" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="1410" ry="888" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="1456" ry="917" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="1502" ry="946" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="1548" ry="975" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="1594" ry="1004" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="1640" ry="1033" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="1686" ry="1062" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="1732" ry="1091" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <ellipse cx="800" cy="1290" rx="1778" ry="1120" fill="none" stroke="#0a1322" stroke-opacity=".5" stroke-width="17"/>
+    <ellipse cx="800" cy="1290" rx="1824" ry="1149" fill="none" stroke="#d7e0ee" stroke-opacity=".22" stroke-width="11"/>
+    <rect y="540" width="1600" height="460" fill="url(#floor)"/>
+  </g>
+  <rect width="1600" height="1000" fill="url(#vignette)"/>
+</svg>

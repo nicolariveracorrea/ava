@@ -5,6 +5,7 @@
   const POPULAR = ["eng", "spa", "rus", "bel", "ukr", "fra", "deu", "por", "ara", "zho", "jpn", "hin"];
   const AUTH_USERS_KEY = "ava.pages.users.v1";
   const AUTH_SESSION_KEY = "ava.pages.session.v1";
+  const REMEMBER_KEY = "ava.pages.remember.v1";
   const PBKDF2_ITERATIONS = 120000;
   const LOGIN_MAX_FAILS = 5;
   const LOGIN_LOCK_MS = 30000;
@@ -149,31 +150,55 @@
     authMode = mode;
     const register = mode === "register";
     const title = $("#auth-title");
-    const eyebrow = $("#auth-eyebrow");
     const lead = $("#auth-lead");
     const confirmRow = $("#auth-confirm-row");
     const confirm = $("#auth-confirm");
+    const rememberRow = $("#auth-remember-row");
     const submit = $("#auth-submit");
     const switcher = $("#auth-switch");
+    const forgot = $("#auth-forgot");
     const pass = $("#auth-pass");
-    if (title) title.textContent = register ? "Crear cuenta" : "Inicia sesión";
-    if (eyebrow) eyebrow.textContent = register ? "NUEVA CUENTA" : "ACCESO PRIVADO";
+    if (title) title.textContent = register ? "Crea tu cuenta" : "Bienvenido de nuevo";
     if (lead) lead.textContent = register
-      ? "Crea tu cuenta de usuario para entrar a Ava. El panel de administración es solo para admins."
-      : "Entra con tu cuenta para explorar Ava. Si eres admin, tendrás acceso al panel de administración.";
+      ? "Regístrate para empezar a explorar AVA."
+      : "Nos alegra verte de nuevo.";
     if (confirmRow) confirmRow.classList.toggle("hidden", !register);
     if (confirm) confirm.required = register;
+    if (rememberRow) rememberRow.classList.toggle("hidden", register);
+    if (forgot) forgot.classList.toggle("hidden", register);
     if (pass) pass.autocomplete = register ? "new-password" : "current-password";
-    if (submit) submit.textContent = register ? "Crear cuenta" : "Entrar";
-    if (switcher) switcher.textContent = register ? "¿Ya tienes cuenta? Iniciar sesión" : "¿No tienes cuenta? Crear cuenta";
+    if (submit) submit.textContent = register ? "Crear cuenta" : "Acceso";
+    if (switcher) switcher.textContent = register ? "¿Ya tienes una cuenta? Inicia sesión" : "¿No tienes una cuenta?";
     showAuthError("");
   }
 
-  function showAuthError(message) {
+  function showAuthError(message, info = false) {
     const box = $("#auth-error");
     if (!box) return;
     box.textContent = message || "";
+    box.classList.toggle("info", Boolean(message) && info);
     box.classList.toggle("hidden", !message);
+  }
+
+  function applyRememberedUser() {
+    try {
+      const saved = localStorage.getItem(REMEMBER_KEY);
+      const input = $("#auth-user");
+      const checkbox = $("#auth-remember");
+      if (saved && input) input.value = saved;
+      if (saved && checkbox) checkbox.checked = true;
+    } catch (error) {
+      /* almacenamiento no disponible */
+    }
+  }
+
+  function rememberUsername(username, remember) {
+    try {
+      if (remember && username) localStorage.setItem(REMEMBER_KEY, username);
+      else if (!remember) localStorage.removeItem(REMEMBER_KEY);
+    } catch (error) {
+      /* almacenamiento no disponible */
+    }
   }
 
   function loginLockRemaining(username) {
@@ -243,6 +268,7 @@
         users.push(user);
         saveUsers(users);
         setSession(user);
+        if (authMode === "login") rememberUsername(username, Boolean($("#auth-remember")?.checked));
         $("#auth-form").reset();
         applySessionUI(user);
       } catch (error) {
@@ -272,6 +298,7 @@
       user.lastLogin = new Date().toISOString();
       saveUsers(users);
       setSession(user);
+      rememberUsername(username, Boolean($("#auth-remember")?.checked));
       $("#auth-form").reset();
       applySessionUI(user);
     } catch (error) {
@@ -411,17 +438,23 @@
 
   function initAuth() {
     loadUsers();
+    applyRememberedUser();
     applySessionUI(currentSession());
     const form = $("#auth-form");
     if (form) form.addEventListener("submit", handleAuthSubmit);
     const switcher = $("#auth-switch");
     if (switcher) switcher.addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+    const forgot = $("#auth-forgot");
+    if (forgot) forgot.addEventListener("click", () => {
+      showAuthError("Esta demo guarda las cuentas solo en este navegador. Pide al admin que te asigne una contraseña nueva o crea otra cuenta.", true);
+    });
     const logout = $("#logout-btn");
     if (logout) logout.addEventListener("click", () => {
       setSession(null);
       closeAdmin();
       setAuthMode("login");
       applySessionUI(null);
+      applyRememberedUser();
       window.scrollTo({ top: 0, behavior: "instant" });
       const userInput = $("#auth-user");
       if (userInput) userInput.focus();

@@ -1,10 +1,11 @@
 /* Ava — landing PWA service worker */
-const CACHE = "ava-pages-v5";
+const CACHE = "ava-pages-v6";
 const ASSETS = [
   "./",
   "index.html",
   "site.css",
   "site.js",
+  "login-bg.svg",
   "languages.json",
   "manifest.webmanifest",
   "icon.svg",

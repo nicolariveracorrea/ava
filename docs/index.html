@@ -20,31 +20,34 @@
 <body class="auth-locked">
   <div class="auth-screen" id="auth-screen">
     <div class="auth-card">
-      <div class="brand auth-brand">
-        <span class="brand-mark">A</span>
-        <span>
-          <strong>AVA</strong>
-          <small>World Language Studio</small>
-        </span>
+      <div class="auth-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 12.2a4.35 4.35 0 1 0 0-8.7 4.35 4.35 0 0 0 0 8.7Zm0 1.9c-4.35 0-7.8 2.2-7.8 4.95V20h15.6v-.95c0-2.75-3.45-4.95-7.8-4.95Z" fill="currentColor"/>
+        </svg>
       </div>
-      <p class="eyebrow" id="auth-eyebrow">ACCESO PRIVADO</p>
-      <h2 id="auth-title">Inicia sesión</h2>
-      <p class="auth-lead" id="auth-lead">Entra con tu cuenta para explorar Ava. Si eres admin, tendrás acceso al panel de administración.</p>
+      <h2 id="auth-title">Bienvenido de nuevo</h2>
+      <p class="auth-lead" id="auth-lead">Nos alegra verte de nuevo.</p>
       <form id="auth-form" novalidate>
-        <label class="auth-field">Usuario
-          <input id="auth-user" name="username" autocomplete="username" placeholder="Tu usuario" required>
+        <label class="auth-field">Usuario <span class="req">*</span>
+          <input id="auth-user" name="username" autocomplete="username" placeholder="Escribe tu usuario" required>
         </label>
-        <label class="auth-field">Contraseña
-          <input id="auth-pass" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+        <label class="auth-field">Contraseña <span class="req">*</span>
+          <input id="auth-pass" name="password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña" required>
         </label>
-        <label class="auth-field hidden" id="auth-confirm-row">Confirmar contraseña
-          <input id="auth-confirm" type="password" autocomplete="new-password" placeholder="Repite la contraseña">
+        <label class="auth-field hidden" id="auth-confirm-row">Confirmar contraseña <span class="req">*</span>
+          <input id="auth-confirm" type="password" autocomplete="new-password" placeholder="Repite tu contraseña">
         </label>
-        <p class="auth-error hidden" id="auth-error"></p>
-        <button class="btn btn-primary auth-submit" id="auth-submit" type="submit">Entrar</button>
+        <label class="auth-remember" id="auth-remember-row">
+          <input id="auth-remember" type="checkbox">
+          <span>Recordarme</span>
+        </label>
+        <p class="auth-error hidden" id="auth-error" role="alert"></p>
+        <button class="btn btn-primary auth-submit" id="auth-submit" type="submit">Acceso</button>
       </form>
-      <button class="auth-switch" id="auth-switch" type="button">¿No tienes cuenta? Crear cuenta</button>
-      <p class="auth-foot">Admin inicial: <code>admin</code>. Los usuarios de esta demo se guardan solo en este navegador.</p>
+      <div class="auth-links">
+        <button class="auth-link" id="auth-forgot" type="button">¿Se te olvidó tu contraseña?</button>
+        <button class="auth-link" id="auth-switch" type="button">¿No tienes una cuenta?</button>
+      </div>
     </div>
   </div>
 
