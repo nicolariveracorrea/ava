@@ -154,21 +154,35 @@
     const confirmRow = $("#auth-confirm-row");
     const confirm = $("#auth-confirm");
     const rememberRow = $("#auth-remember-row");
+    const options = $("#auth-options");
     const submit = $("#auth-submit");
     const switcher = $("#auth-switch");
+    const switchLabel = $("#auth-switch-label");
     const forgot = $("#auth-forgot");
+    const loginTab = $("#auth-tab-login");
+    const registerTab = $("#auth-tab-register");
     const pass = $("#auth-pass");
-    if (title) title.textContent = register ? "Crea tu cuenta" : "Bienvenido de nuevo";
+    if (title) title.textContent = register ? "Crea tu cuenta" : "Inicia sesión en tu cuenta";
     if (lead) lead.textContent = register
-      ? "Regístrate para empezar a explorar AVA."
-      : "Nos alegra verte de nuevo.";
+      ? "Únete y empieza a explorar 7.923 idiomas."
+      : "Tu próximo idioma empieza aquí.";
     if (confirmRow) confirmRow.classList.toggle("hidden", !register);
     if (confirm) confirm.required = register;
+    if (options) options.classList.toggle("hidden", register);
     if (rememberRow) rememberRow.classList.toggle("hidden", register);
     if (forgot) forgot.classList.toggle("hidden", register);
+    if (loginTab) {
+      loginTab.classList.toggle("active", !register);
+      loginTab.setAttribute("aria-selected", String(!register));
+    }
+    if (registerTab) {
+      registerTab.classList.toggle("active", register);
+      registerTab.setAttribute("aria-selected", String(register));
+    }
     if (pass) pass.autocomplete = register ? "new-password" : "current-password";
     if (submit) submit.textContent = register ? "Crear cuenta" : "Acceso";
-    if (switcher) switcher.textContent = register ? "¿Ya tienes una cuenta? Inicia sesión" : "¿No tienes una cuenta?";
+    if (switchLabel) switchLabel.textContent = register ? "¿Ya tienes una cuenta?" : "¿No tienes una cuenta?";
+    if (switcher) switcher.textContent = register ? "Inicia sesión" : "Crear cuenta";
     showAuthError("");
   }
 
@@ -439,11 +453,16 @@
   function initAuth() {
     loadUsers();
     applyRememberedUser();
+    setAuthMode("login");
     applySessionUI(currentSession());
     const form = $("#auth-form");
     if (form) form.addEventListener("submit", handleAuthSubmit);
     const switcher = $("#auth-switch");
     if (switcher) switcher.addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+    const loginTab = $("#auth-tab-login");
+    if (loginTab) loginTab.addEventListener("click", () => setAuthMode("login"));
+    const registerTab = $("#auth-tab-register");
+    if (registerTab) registerTab.addEventListener("click", () => setAuthMode("register"));
     const forgot = $("#auth-forgot");
     if (forgot) forgot.addEventListener("click", () => {
       showAuthError("Esta demo guarda las cuentas solo en este navegador. Pide al admin que te asigne una contraseña nueva o crea otra cuenta.", true);
